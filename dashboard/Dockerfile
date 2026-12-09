@@ -5,14 +5,14 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
-FROM node:22-alpine AS assets
+FROM node:24-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 COPY --from=vendor /app ./
 RUN npm run build
 
-FROM serversideup/php:8.4-fpm-nginx
+FROM serversideup/php:8.5-fpm-nginx
 USER root
 RUN install-php-extensions gd imagick
 USER www-data

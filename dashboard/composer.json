@@ -12,7 +12,7 @@
         "php": "^8.3",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "livewire/livewire": "^3.6|^4.0"
+        "livewire/livewire": "^4.0"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.8",
