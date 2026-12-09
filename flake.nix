@@ -9,7 +9,13 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
-      php = pkgs.php84;
+      php = pkgs.php85.withExtensions ({ enabled, all }: pkgs.lib.unique (enabled ++ (with all; [
+        pdo_sqlite
+        pdo_mysql
+        intl
+        gd
+        imagick
+      ])));
       root = ''"$(git rev-parse --show-toplevel 2>/dev/null || pwd)"'';
     in {
       devShells.${system} = {
@@ -27,7 +33,7 @@
           buildInputs = [
             php
             php.packages.composer
-            pkgs.nodejs_22
+            pkgs.nodejs_24
             pkgs.mariadb.client
           ];
 
