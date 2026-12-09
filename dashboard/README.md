@@ -52,8 +52,8 @@ The list of languages lives in `config/app.php` under `locales`, together with t
 php artisan test
 ```
 
-The Discord API is faked with `Http::fake()`, so the tests need no token and no network.
+The Discord API is faked with `Http::fake()`, so the tests need no token and no network. The image tests need the Imagick extension; the Nix dev shell (`nix develop .#dashboard` from the repository root) brings PHP 8.5 with Imagick and GD.
 
 ## Production
 
-The `Dockerfile` builds a production image (PHP 8.4 with Nginx, GD and Imagick, assets compiled, migrations run on start). It is built by GitHub Actions and deployed together with the bot; see [How it works](../README.md#how-it-works) in the main README.
+The `Dockerfile` builds a production image (PHP 8.5 with Nginx, GD and Imagick, assets compiled, migrations run on start). It is built by GitHub Actions and deployed together with the bot; see [How it works](../README.md#how-it-works) in the main README.
