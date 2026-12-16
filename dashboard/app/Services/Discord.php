@@ -20,16 +20,46 @@ class Discord
 
     public const PERMISSION_ADMINISTRATOR = 0x8;
 
+    public const PERMISSION_MANAGE_CHANNELS = 0x10;
+
     public const PERMISSION_MANAGE_GUILD = 0x20;
 
     public const PERMISSION_VIEW_AUDIT_LOG = 0x80;
+
+    public const PERMISSION_VIEW_CHANNEL = 0x400;
+
+    public const PERMISSION_SEND_MESSAGES = 0x800;
+
+    public const PERMISSION_MANAGE_MESSAGES = 0x2000;
+
+    public const PERMISSION_EMBED_LINKS = 0x4000;
+
+    public const PERMISSION_ATTACH_FILES = 0x8000;
+
+    public const PERMISSION_READ_MESSAGE_HISTORY = 0x10000;
+
+    public const PERMISSION_MENTION_EVERYONE = 0x20000;
 
     public const PERMISSION_MANAGE_ROLES = 0x10000000;
 
     public const PERMISSION_MODERATE_MEMBERS = 0x10000000000;
 
-    public const INVITE_PERMISSIONS = 0x10 | 0x8000 | 0x10000 | 0x20 | 0x10000000 | 0x800 | 0x400 | 0x2000 | 0x4000 | 0x2 | 0x4 | 0x80 | 0x20000 | 0x10000000000;
+    public const INVITE_PERMISSIONS = self::PERMISSION_MANAGE_CHANNELS
+        | self::PERMISSION_MANAGE_GUILD
+        | self::PERMISSION_MANAGE_ROLES
+        | self::PERMISSION_VIEW_CHANNEL
+        | self::PERMISSION_SEND_MESSAGES
+        | self::PERMISSION_MANAGE_MESSAGES
+        | self::PERMISSION_EMBED_LINKS
+        | self::PERMISSION_ATTACH_FILES
+        | self::PERMISSION_READ_MESSAGE_HISTORY
+        | self::PERMISSION_MENTION_EVERYONE
+        | self::PERMISSION_KICK_MEMBERS
+        | self::PERMISSION_BAN_MEMBERS
+        | self::PERMISSION_VIEW_AUDIT_LOG
+        | self::PERMISSION_MODERATE_MEMBERS;
 
+    // The member list is fetched 1000 at a time; capped so huge servers don't need dozens of API calls per page view.
     public const MEMBER_LIMIT = 5000;
 
     public function __construct(

@@ -11,7 +11,12 @@ class AutoSetup
 {
     public const AREAS = ['tickets', 'moderation', 'protection', 'verification'];
 
-    public const TEAM_PERMISSIONS = 0x8 | 0x20 | 0x2 | 0x4 | 0x2000 | 0x10000000000;
+    public const TEAM_PERMISSIONS = Discord::PERMISSION_ADMINISTRATOR
+        | Discord::PERMISSION_MANAGE_GUILD
+        | Discord::PERMISSION_KICK_MEMBERS
+        | Discord::PERMISSION_BAN_MEMBERS
+        | Discord::PERMISSION_MANAGE_MESSAGES
+        | Discord::PERMISSION_MODERATE_MEMBERS;
 
     private const TEXT = 0;
 

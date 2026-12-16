@@ -481,6 +481,8 @@ Future<ModCase> createCase({
           [guild, user.id.toString()]);
     }
 
+    // Case numbers are counted per server as MAX + 1. Two cases created at the same moment can get
+    // the same number; the unique key then fails with 1062 and the insert is retried.
     for (var attempt = 0;; attempt++) {
       final next = await connection.query(
           'SELECT COALESCE(MAX(`number`), 0) + 1 AS `next` FROM `mod_cases` WHERE `guild` = ?;',
