@@ -172,4 +172,6 @@ This project is licensed under the [Creative Commons Attribution-NonCommercial-S
 
 ## Contact
 
-Found a bug or have a feature request? Open an issue on GitHub or write to [justin.lys26@gmail.com](mailto:justin.lys26@gmail.com).
+Have questions or found a bug?
+- Open an issue on GitHub
+- Or reach out to me at [justin.lys26@gmail.com](mailto:justin.lys26@gmail.com)
