@@ -105,6 +105,10 @@ class AppealList extends Component
         unset($this->responses[$id]);
     }
 
+    /**
+     * Tells the user in a direct message whether their appeal was accepted or rejected,
+     * in their own bot language and with the team's response if there is one.
+     */
     private function notifyUser(UnbanAppeal $appeal): void
     {
         $guildName = rescue(fn () => app(Discord::class)->guildInfo($this->guildId)['name'] ?? null, null, report: false);

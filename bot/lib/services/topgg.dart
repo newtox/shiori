@@ -18,6 +18,7 @@ const _metricsInterval = Duration(minutes: 30);
 
 Timer? _timer;
 
+/// Sends a request to the top.gg API. Does nothing without a token.
 Future<void> _send(String method, String path, Object body) async {
   final token = topggToken;
   if (token == null) return;
@@ -35,6 +36,8 @@ Future<void> _send(String method, String path, Object body) async {
   }
 }
 
+/// Sends the bot's slash commands to top.gg for its listing, without hidden commands
+/// and fields only Discord understands.
 Future<void> _postCommands(NyxxGateway client) async {
   try {
     final response = await http.get(
@@ -63,6 +66,7 @@ Future<void> _postCommands(NyxxGateway client) async {
   }
 }
 
+/// Sends the server count to top.gg.
 Future<void> _postMetrics(NyxxGateway client) async {
   try {
     await _send('PATCH', 'metrics', {
@@ -74,6 +78,7 @@ Future<void> _postMetrics(NyxxGateway client) async {
   }
 }
 
+/// Sends commands and server count to top.gg after starting and then regularly.
 void setupTopggSync(NyxxGateway client) {
   client.onReady.listen((_) {
     if (topggToken == null || _timer != null) return;

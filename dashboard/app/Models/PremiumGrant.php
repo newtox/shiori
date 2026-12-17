@@ -25,6 +25,12 @@ class PremiumGrant extends Model
         return $this->ends_at === null || $this->ends_at->isFuture();
     }
 
+    /**
+     * Checks whether an admin granted premium to the target and the grant is still running.
+     *
+     * @param  string  $type  guild or user.
+     * @param  string  $targetId
+     */
     public static function covers(string $type, string $targetId): bool
     {
         return self::query()->active()->where('type', $type)->where('target_id', $targetId)->exists();

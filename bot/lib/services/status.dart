@@ -14,6 +14,7 @@ String? _environment(String key) {
   return value == null || value.isEmpty ? null : value;
 }
 
+/// The gateway latency, or the time of a quick API request if the gateway hasn't measured one yet.
 Future<int?> _latencyMs(NyxxGateway client) async {
   final gateway = client.gateway.latency.inMilliseconds;
   if (gateway > 0) return gateway;
@@ -27,6 +28,7 @@ Future<int?> _latencyMs(NyxxGateway client) async {
   }
 }
 
+/// Writes the bot's status (commit, uptime, ping, servers, memory) to the database for the dashboard.
 Future<void> _writeStatus(NyxxGateway client) async {
   try {
     final latency = await _latencyMs(client);
@@ -52,6 +54,7 @@ Future<void> _writeStatus(NyxxGateway client) async {
   }
 }
 
+/// Writes the status shortly after the bot is ready and then once per interval.
 void setupStatusHeartbeat(NyxxGateway client) {
   client.onReady.listen((_) {
     if (_timer != null) return;

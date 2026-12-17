@@ -33,6 +33,12 @@ class ProfileOverview extends Component
         $this->version++;
     }
 
+    /**
+     * Equips or takes off an item as soon as the user picks it in the profile.
+     *
+     * @param  mixed  $value  The item ID, or empty to take it off.
+     * @param  string  $type  The item type, e.g. background.
+     */
     public function updatedEquipped(mixed $value, string $type): void
     {
         $this->error = null;

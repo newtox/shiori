@@ -8,6 +8,8 @@ import 'package:shiori/utils/database.dart';
 import 'package:shiori/utils/functions.dart';
 import 'package:shiori/utils/reply.dart';
 
+/// The name to show on the leaderboard: server nickname, then display name, then a mention
+/// if the user can't be loaded anymore.
 Future<String> _leaderboardName(ChatContext context, String userId) async {
   final id = Snowflake.parse(userId);
   String? name;

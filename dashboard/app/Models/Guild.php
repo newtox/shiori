@@ -124,6 +124,12 @@ class Guild extends Model
         ];
     }
 
+    /**
+     * Turns the emojis into the stored form, separated by spaces.
+     * Returns null if only the default emoji is left, so the default applies.
+     *
+     * @param  list<string>  $emojis
+     */
     public static function serializeStarboardEmojis(array $emojis): ?string
     {
         $emojis = array_values(array_unique(array_filter(array_map('trim', $emojis))));
@@ -131,6 +137,11 @@ class Guild extends Model
         return $emojis === [] || $emojis === [self::DEFAULT_STARBOARD_EMOJI] ? null : implode(' ', $emojis);
     }
 
+    /**
+     * Returns the emojis that count for the starboard. Falls back to the default emoji if none are set.
+     *
+     * @return list<string>
+     */
     public function starboardEmojis(): array
     {
         $emojis = array_values(array_filter(preg_split('/\s+/', trim((string) $this->starboard_emoji))));
@@ -138,11 +149,18 @@ class Guild extends Model
         return $emojis === [] ? [self::DEFAULT_STARBOARD_EMOJI] : $emojis;
     }
 
+    /**
+     * Loads the server's settings, or a new unsaved row if it has none yet.
+     */
     public static function forDiscordId(string $id): self
     {
         return static::firstOrNew(['id' => $id]);
     }
 
+    /**
+     * Returns the locale for messages the bot posts on the server, based on the server language.
+     * Falls back to the current dashboard language.
+     */
     public function messageLocale(): string
     {
         $locale = collect(config('app.locales'))->search(fn (array $l) => $l['bot'] === $this->language);
@@ -150,6 +168,10 @@ class Guild extends Model
         return $locale === false ? app()->getLocale() : $locale;
     }
 
+    /**
+     * Saves the current dashboard language as the server language if none is set yet,
+     * so posted messages stay in that language.
+     */
     public function rememberLanguage(): void
     {
         if (! $this->language) {

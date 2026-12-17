@@ -12,11 +12,19 @@ class SetupMessages
 {
     public function __construct(private Discord $discord) {}
 
+    /**
+     * Returns the server's ticket types in the order they are shown on the panel.
+     *
+     * @return Collection<int, TicketType>
+     */
     public function ticketTypes(string $guildId): Collection
     {
         return TicketType::query()->where('guild', $guildId)->orderBy('position')->orderBy('id')->get();
     }
 
+    /**
+     * Posts the ticket panel, or updates it if it was already posted, and saves the message ID.
+     */
     public function postTicketPanel(Guild $row): void
     {
         $row->rememberLanguage();
@@ -24,6 +32,9 @@ class SetupMessages
         $row->forceFill(['ticket_panel_message_id' => $messageId])->save();
     }
 
+    /**
+     * Posts the verify message, or updates it if it was already posted, and saves the message ID.
+     */
     public function postVerifyMessage(Guild $row, string $guildName): void
     {
         $row->rememberLanguage();
@@ -31,6 +42,12 @@ class SetupMessages
         $row->forceFill(['verify_message_id' => $messageId])->save();
     }
 
+    /**
+     * Updates the posted ticket panel and verify message after the server language changed.
+     * Messages are only edited, never sent again. Returns which ones were updated.
+     *
+     * @return list<'tickets'|'verification'>
+     */
     public function refreshLanguage(Guild $row, string $guildName): array
     {
         $updated = [];
@@ -45,12 +62,21 @@ class SetupMessages
         return $updated;
     }
 
+    /**
+     * Updates the posted ticket panel, e.g. after the ticket types changed. Returns false if there is
+     * no panel, no ticket types or the message couldn't be edited.
+     */
     public function refreshTicketPanel(Guild $row): bool
     {
         return $row->ticket_panel_channel && $row->ticket_panel_message_id && $this->ticketTypes($row->id)->isNotEmpty()
             && $this->editOnly($row->ticket_panel_channel, $row->ticket_panel_message_id, $this->ticketPanelPayload($row));
     }
 
+    /**
+     * Builds the ticket panel: one field and one button per ticket type.
+     *
+     * @return array<string, mixed>
+     */
     private function ticketPanelPayload(Guild $row): array
     {
         $types = $this->ticketTypes($row->id);
@@ -81,6 +107,11 @@ class SetupMessages
         ];
     }
 
+    /**
+     * Builds the verify message with a link button to the verification page.
+     *
+     * @return array<string, mixed>
+     */
     private function verifyPayload(Guild $row, string $guildName): array
     {
         $locale = $row->messageLocale();
@@ -104,6 +135,13 @@ class SetupMessages
         ];
     }
 
+    /**
+     * Edits a message. Returns false if that failed, e.g. because it was deleted.
+     *
+     * @param  string  $channelId
+     * @param  string  $messageId
+     * @param  array<string, mixed>  $payload
+     */
     private function editOnly(string $channelId, string $messageId, array $payload): bool
     {
         try {
@@ -115,6 +153,13 @@ class SetupMessages
         }
     }
 
+    /**
+     * Edits the message if it still exists, otherwise sends a new one. Returns the message ID.
+     *
+     * @param  string  $channelId
+     * @param  string|null  $messageId
+     * @param  array<string, mixed>  $payload
+     */
     private function editOrSend(string $channelId, ?string $messageId, array $payload): string
     {
         if ($messageId) {
@@ -132,6 +177,12 @@ class SetupMessages
         return (string) $this->discord->sendMessage($channelId, $payload);
     }
 
+    /**
+     * Builds the Discord emoji object for a button. Custom emojis (<:name:id>) get an id and a name,
+     * unicode emojis only a name.
+     *
+     * @return array{id?: string, name: string, animated?: bool}|null
+     */
     private function buttonEmoji(?string $emoji): ?array
     {
         if (! $emoji) {

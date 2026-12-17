@@ -15,6 +15,10 @@ class WebhookDelivery extends Model
 
     protected $fillable = ['id'];
 
+    /**
+     * Remembers a webhook delivery ID. Returns false if it was seen before, so the same
+     * notification is never handled twice.
+     */
     public static function firstTime(string $id): bool
     {
         try {

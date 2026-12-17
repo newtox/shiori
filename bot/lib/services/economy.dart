@@ -5,8 +5,10 @@ import 'package:shiori/models/economy.dart';
 
 export 'package:shiori/models/economy.dart';
 
+/// The XP needed to get from [level] to the next level.
 int xpToNext(int level) => 100 * level + 100;
 
+/// Works out the level from the total XP, plus the XP inside the current level and what this level needs.
 LevelProgress levelFromXp(int xp) {
   var level = 1;
   var rest = max(0, xp);
@@ -17,6 +19,7 @@ LevelProgress levelFromXp(int xp) {
   return LevelProgress(level, rest, xpToNext(level));
 }
 
+/// Creates the user's row with the default language and color if it doesn't exist yet.
 Future<void> ensureUser(MySqlConnection connection, String userId) async {
   await connection.query(
     'INSERT IGNORE INTO `users` (`id`, `language`, `color`) VALUES (?, ?, ?);',
@@ -24,6 +27,8 @@ Future<void> ensureUser(MySqlConnection connection, String userId) async {
   );
 }
 
+/// Adds credits to a user and logs the transaction. [reason] is shown in the credit history,
+/// [reference] identifies a payout that may only happen once.
 Future<void> addCredits(
   MySqlConnection connection,
   String userId,
@@ -51,6 +56,11 @@ Future<int> getCredits(MySqlConnection connection, String userId) async {
   return rows.isEmpty ? 0 : rows.first['credits'] as int;
 }
 
+/// Gives a user XP for a message, globally if [global] is true and on the server if [guildId] is set.
+/// XP is only given once per [cooldown] seconds. Every new global level pays [levelUpReward] times
+/// the level in credits, and each level is only paid once, even if two messages arrive at the same time.
+///
+/// The result says whether global XP was given, which global levels were reached and the new server level.
 Future<XpResult> applyXp(
   MySqlConnection connection,
   String userId, {
@@ -123,6 +133,7 @@ Future<XpResult> applyXp(
   return XpResult(gotGlobal, levelUps, after > before ? after : null);
 }
 
+/// Counts a used command for the user's stats.
 Future<void> countCommand(MySqlConnection connection, String userId) async {
   await ensureUser(connection, userId);
   await connection.query(
@@ -131,6 +142,7 @@ Future<void> countCommand(MySqlConnection connection, String userId) async {
   );
 }
 
+/// Whether server levels are turned on for the server.
 Future<bool> serverLevelsEnabled(
   MySqlConnection connection,
   String guildId,
@@ -142,6 +154,8 @@ Future<bool> serverLevelsEnabled(
   return rows.isNotEmpty && rows.first['levels_enabled'] == 1;
 }
 
+/// How level-ups are announced on the server: whether at all, in which channel
+/// (null means the channel of the message) and whether by direct message.
 Future<(bool, String?, bool)> levelUpSettings(
   MySqlConnection connection,
   String guildId,
@@ -158,6 +172,8 @@ Future<(bool, String?, bool)> levelUpSettings(
   );
 }
 
+/// Gives the user their daily credits if the last claim is at least a day ago.
+/// The reward grows with the streak of days in a row. If it is too early, the result says how long to wait.
 Future<DailyResult> claimDaily(
   MySqlConnection connection,
   String userId, {
@@ -191,6 +207,7 @@ Future<DailyResult> claimDaily(
   return DailyResult.claimed(amount, streak);
 }
 
+/// Collects balance, streak, the time until the next daily reward and the latest transactions.
 Future<CreditsOverview> creditsOverview(
   MySqlConnection connection,
   String userId,
@@ -220,6 +237,7 @@ Future<CreditsOverview> creditsOverview(
       rows.first['credits'] as int, streak, nextDaily, entries);
 }
 
+/// Loads the shop items, optionally only of one [type] or with one [name].
 Future<List<ShopItem>> shopItems(
   MySqlConnection connection, {
   String? type,
@@ -235,6 +253,7 @@ Future<List<ShopItem>> shopItems(
   return rows.map(ShopItem.fromRow).toList();
 }
 
+/// The IDs of the items the user owns.
 Future<Set<int>> ownedItems(
   MySqlConnection connection,
   String userId,
@@ -246,6 +265,8 @@ Future<Set<int>> ownedItems(
   return rows.map((row) => row['background_id'] as int).toSet();
 }
 
+/// Items the user may equip whose name contains [search], for autocomplete:
+/// items they own plus free items in the shop. At most 24, like Discord allows.
 Future<List<(String, String)>> usableItems(
   MySqlConnection connection,
   String userId,
@@ -265,6 +286,9 @@ Future<List<(String, String)>> usableItems(
       .toList();
 }
 
+/// Buys an item if the user doesn't own it yet and equips it unless [equip] is false.
+/// With [allowBuy] false, only owned items can be equipped.
+/// Free items in the shop count as owned. Returns null on success, otherwise a translation key.
 Future<String?> buyOrEquip(
   MySqlConnection connection,
   String userId,
@@ -325,6 +349,7 @@ Future<String?> buyOrEquip(
   return null;
 }
 
+/// Takes off the equipped item of a [type].
 Future<void> unequip(
   MySqlConnection connection,
   String userId,
@@ -337,6 +362,7 @@ Future<void> unequip(
   );
 }
 
+/// The ten members with the most XP on the server.
 Future<List<(String, int)>> leaderboard(
   MySqlConnection connection, {
   required String guildId,
@@ -348,6 +374,7 @@ Future<List<(String, int)>> leaderboard(
   return rows.map((row) => (row['user'].toString(), row['xp'] as int)).toList();
 }
 
+/// The users who used the most commands, plus the total number of commands and of active users.
 Future<(List<(String, int, int)>, int, int)> activeUsers(
   MySqlConnection connection, {
   int limit = 15,
@@ -369,6 +396,7 @@ Future<(List<(String, int, int)>, int, int)> activeUsers(
   );
 }
 
+/// The user's global XP, credits and used commands, plus XP and rank on the server if [guildId] is set.
 Future<ProfileStats> profileStats(
   MySqlConnection connection,
   String userId, {
@@ -400,6 +428,8 @@ Future<ProfileStats> profileStats(
   );
 }
 
+/// Sends credits from one user to another and logs it for both.
+/// Returns null on success, otherwise a translation key.
 Future<String?> transferCredits(
   MySqlConnection connection,
   String fromId,
@@ -426,6 +456,7 @@ Future<String?> transferCredits(
   return null;
 }
 
+/// Changes a user's credits as an admin. Taking away never goes below zero. Returns the new balance.
 Future<int> adjustCredits(
   MySqlConnection connection,
   String userId,
@@ -440,6 +471,7 @@ Future<int> adjustCredits(
   return balance + change;
 }
 
+/// Gives a user an item for free. Returns false if they already have it.
 Future<bool> giveItem(
   MySqlConnection connection,
   String userId,
@@ -453,6 +485,7 @@ Future<bool> giveItem(
   return (added.affectedRows ?? 0) > 0;
 }
 
+/// Takes an item away and unequips it if it was equipped. Returns false if the user didn't have it.
 Future<bool> takeItem(
   MySqlConnection connection,
   String userId,
@@ -469,6 +502,7 @@ Future<bool> takeItem(
   return (removed.affectedRows ?? 0) > 0;
 }
 
+/// All shop items whose name contains the search, for admin autocomplete.
 Future<List<(String, String)>> allItems(
   MySqlConnection connection,
   String search,
@@ -483,6 +517,7 @@ Future<List<(String, String)>> allItems(
       .toList();
 }
 
+/// When the user was last paid for a vote, or null if never.
 Future<DateTime?> lastVote(MySqlConnection connection, String userId) async {
   final rows = await connection.query(
     'SELECT `created_at` FROM `credit_transactions` '
@@ -492,6 +527,8 @@ Future<DateTime?> lastVote(MySqlConnection connection, String userId) async {
   return rows.isEmpty ? null : rows.first['created_at'] as DateTime?;
 }
 
+/// Takes the [bet] and pays out [payout] for a slots game and logs the difference.
+/// Returns the new balance, or null if the user can't afford the bet.
 Future<int?> settleSlots(
   MySqlConnection connection,
   String userId,
@@ -521,6 +558,7 @@ Future<int?> settleSlots(
   return getCredits(connection, userId);
 }
 
+/// Whether the slots game is allowed on the server. It is unless the server turned it off.
 Future<bool> slotsAllowed(MySqlConnection connection, String guildId) async {
   final rows = await connection.query(
     'SELECT `slots_enabled` FROM `guilds` WHERE `id` = ? LIMIT 1;',
@@ -529,6 +567,7 @@ Future<bool> slotsAllowed(MySqlConnection connection, String guildId) async {
   return rows.isEmpty || rows.first['slots_enabled'] != 0;
 }
 
+/// Gives the user the items that belong to the Discord store SKUs they bought.
 Future<void> grantPurchasedItems(
   MySqlConnection connection,
   String userId,

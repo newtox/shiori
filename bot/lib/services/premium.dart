@@ -2,6 +2,8 @@ import 'package:nyxx/nyxx.dart';
 import 'package:shiori/services/economy.dart' as economy;
 import 'package:shiori/utils/database.dart';
 
+/// Saves a Discord store purchase and gives the user the items that come with it.
+/// [deleted] overrides whether the purchase counts as deleted.
 Future<void> storeEntitlement(Entitlement entitlement, {bool? deleted}) async {
   final connection = await getMySqlConnection();
   try {
@@ -40,6 +42,8 @@ Future<void> storeEntitlement(Entitlement entitlement, {bool? deleted}) async {
   }
 }
 
+/// Loads all purchases from Discord, 100 at a time, and saves them, so purchases made
+/// while the bot was offline aren't missed.
 Future<void> syncEntitlements(NyxxGateway client) async {
   try {
     Snowflake? after;
@@ -65,6 +69,7 @@ Future<void> syncEntitlements(NyxxGateway client) async {
   }
 }
 
+/// Saves purchases as soon as Discord reports them.
 void setupEntitlementHandlers(NyxxGateway client) {
   client.onEntitlementCreate.listen(
     (event) => storeEntitlement(event.entitlement),

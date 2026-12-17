@@ -34,6 +34,7 @@ final _random = Random.secure();
 
 final Map<Snowflake, DateTime> _lastSpin = {};
 
+/// Picks a random symbol. Each symbol has its own chance, rarer ones pay more.
 String _roll() {
   final total = _symbols.fold<int>(0, (sum, symbol) => sum + symbol.$2);
   var pick = _random.nextInt(total);
@@ -47,6 +48,8 @@ String _roll() {
 int _multiplier(String symbol) =>
     _symbols.firstWhere((entry) => entry.$1 == symbol).$3;
 
+/// The payout for the reels: three of a kind pays the bet times the symbol's multiplier,
+/// two of a kind returns the bet, otherwise nothing.
 int _payout(List<String> reels, int bet) {
   if (reels.toSet().length == 1) return bet * _multiplier(reels.first);
   if (reels.toSet().length == 2) return bet;
@@ -55,6 +58,7 @@ int _payout(List<String> reels, int bet) {
 
 String _machine(List<String> reels) => '**[ ${reels.join(' | ')} ]**';
 
+/// Shows what each symbol pays, the allowed bets and the user's balance.
 Future<void> _showPaytable(ChatContext context) async {
   final user = context.user;
   final balance = await withConnection(

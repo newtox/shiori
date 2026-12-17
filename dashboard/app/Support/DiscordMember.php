@@ -6,6 +6,14 @@ use Carbon\CarbonImmutable;
 
 final class DiscordMember
 {
+    /**
+     * Returns the avatar URL: the server avatar if there is one, then the user's avatar,
+     * then Discord's default avatar.
+     *
+     * @param  array<string, mixed>  $user
+     * @param  array<string, mixed>|null  $member
+     * @param  string|null  $guildId
+     */
     public static function avatar(array $user, ?array $member = null, ?string $guildId = null): string
     {
         if ($member && ! empty($member['avatar']) && $guildId) {
@@ -23,11 +31,23 @@ final class DiscordMember
         return "https://cdn.discordapp.com/embed/avatars/{$index}.png";
     }
 
+    /**
+     * Reads the creation time from a Discord ID. Every Discord ID contains it.
+     */
     public static function createdAt(string $id): CarbonImmutable
     {
         return CarbonImmutable::createFromTimestampMs(intdiv((int) $id, 4194304) + 1420070400000);
     }
 
+    /**
+     * Builds what the member page shows of a member. Roles are sorted from highest to lowest,
+     * the timeout_until value is only set while a timeout is running.
+     *
+     * @param  array<string, mixed>  $member  As Discord returns it.
+     * @param  array<string, array<string, mixed>>  $roles  The server's roles, keyed by ID.
+     * @param  string  $guildId
+     * @return array{id: string, name: string, username: string, avatar: string, bot: bool, joined_at: ?CarbonImmutable, roles: list<array<string, mixed>>, timeout_until: ?CarbonImmutable}
+     */
     public static function summary(array $member, array $roles, string $guildId): array
     {
         $user = $member['user'];

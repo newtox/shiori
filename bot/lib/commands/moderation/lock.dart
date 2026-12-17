@@ -47,9 +47,11 @@ class _Ids {
       ComponentId.generate(expirationTime: _timeout, allowedUser: user);
 }
 
+/// Combines the chosen permissions into one bitfield.
 int _bits(Iterable<String> keys) =>
     keys.fold(0, (bits, key) => bits | (_permissions[key] ?? 0));
 
+/// The select menus of the lock command: which channels and which permissions.
 Future<List<ActionRowBuilder>> _components(
     User user, _Ids ids, List<Snowflake> channels, Set<String> permissions,
     {bool disabled = false}) async {
@@ -104,6 +106,8 @@ Future<EmbedBuilder> _intro(User user) async => EmbedBuilder(
       description: await getString(user, 'lock_text'),
     );
 
+/// Denies (with [lock]) or allows again the [bits] for @everyone in a channel.
+/// Removes the overwrite completely if nothing is left in it. Returns false if it failed.
 Future<bool> _apply(NyxxGateway client, Snowflake guildId, Snowflake channelId,
     int bits, bool lock) async {
   try {
@@ -138,6 +142,7 @@ Future<bool> _apply(NyxxGateway client, Snowflake guildId, Snowflake channelId,
   }
 }
 
+/// Builds the summary of which channels were locked or unlocked and which failed.
 Future<EmbedBuilder> _result(User user, List<Snowflake> done,
     List<Snowflake> failed, Set<String> permissions, bool lock) async {
   final names = [

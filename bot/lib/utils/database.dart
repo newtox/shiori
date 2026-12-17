@@ -8,6 +8,7 @@ import 'package:yaml/yaml.dart';
 
 final Map<String, bool> cached = {};
 
+/// Looks up a text in the language file, falling back to English.
 Future<String> _translation(String language, String key) async {
   final yamlFile = File('${Directory.current.path}/lib/utils/languages.yaml');
   final yamlContent = loadYaml(await yamlFile.readAsString());
@@ -15,6 +16,7 @@ Future<String> _translation(String language, String key) async {
   return yamlContent[language]?[key] ?? yamlContent['en_us'][key] ?? '';
 }
 
+/// Creates the server's settings row if it doesn't exist yet. Servers already checked are remembered.
 Future<Guild?> checkForDatabase(Guild guild) async {
   final guildId = guild.id.toString();
   if (cached.containsKey(guildId)) {
@@ -45,6 +47,7 @@ Future<Guild?> checkForDatabase(Guild guild) async {
   return null;
 }
 
+/// A text in the user's bot language. Creates the user's row with the default language if needed.
 Future<String> getString(User user, String dbString) async {
   final connection = await getMySqlConnection();
 
@@ -80,6 +83,7 @@ Future<String> getString(User user, String dbString) async {
   return '';
 }
 
+/// A text in the server's language, English if it has none or the database can't be reached.
 Future<String> getGuildString(String guildId, String key) async {
   try {
     final language = await withConnection((connection) async {
@@ -95,6 +99,8 @@ Future<String> getGuildString(String guildId, String key) async {
   }
 }
 
+/// Deletes all data of servers the bot can't access anymore (Discord answers 403 or 404),
+/// e.g. after it was kicked while offline.
 Future<void> clearOldGuilds(NyxxGateway client) async {
   final connection = await getMySqlConnection();
 
@@ -157,6 +163,7 @@ Future<MySqlConnection> getMySqlConnection() async {
       timeout: const Duration(seconds: 30)));
 }
 
+/// Opens a database connection for [action] and always closes it afterwards.
 Future<T> withConnection<T>(
   Future<T> Function(MySqlConnection connection) action,
 ) async {
@@ -168,6 +175,7 @@ Future<T> withConnection<T>(
   }
 }
 
+/// Turns a database value into text. Text columns can come back as a [Blob].
 String textValue(Object? value) => switch (value) {
       Blob blob => utf8.decode(blob.toBytes()),
       null => '',

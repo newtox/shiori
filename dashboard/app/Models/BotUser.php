@@ -46,11 +46,19 @@ class BotUser extends Model
         ];
     }
 
+    /**
+     * Returns the bot languages with their display names, e.g. de => Deutsch.
+     *
+     * @return array<string, string>
+     */
     public static function languages(): array
     {
         return collect(config('app.locales'))->mapWithKeys(fn ($l) => [$l['bot'] => $l['name']])->all();
     }
 
+    /**
+     * Loads the user's bot settings, or a new unsaved row if they have none yet.
+     */
     public static function forDiscordId(string $id): self
     {
         return static::firstOrNew(['id' => $id]);
@@ -77,16 +85,27 @@ class BotUser extends Model
             ->withPivot('created_at');
     }
 
+    /**
+     * Returns the ID of the equipped item of a type, or null if none is equipped.
+     *
+     * @param  string  $type  A key of ShopItem::COLUMNS.
+     */
     public function equippedId(string $type): ?int
     {
         return $this->{ShopItem::COLUMNS[$type]};
     }
 
+    /**
+     * @return array{level: int, current: int, needed: int}
+     */
     public function level(): array
     {
         return Level::fromXp((int) $this->xp);
     }
 
+    /**
+     * Checks whether the user may use an item: free items count as owned while they are in the shop.
+     */
     public function owns(ShopItem $item): bool
     {
         return ($item->isFree() && $item->active) || $this->items()->whereKey($item->id)->exists();

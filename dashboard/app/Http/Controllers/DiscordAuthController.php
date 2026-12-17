@@ -35,6 +35,10 @@ class DiscordAuthController extends Controller
         return redirect()->away($this->discord->authorizeUrl($state));
     }
 
+    /**
+     * Finishes the Discord login: checks the state, rejects blacklisted users, saves the user and
+     * their tokens and sets the bot language from Discord for new users.
+     */
     public function callback(Request $request): RedirectResponse
     {
         $expected = $request->session()->pull('discord.oauth_state');

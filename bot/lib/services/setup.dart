@@ -19,6 +19,7 @@ const _teamPermissions = [
 
 const _timeout = Duration(minutes: 3);
 
+/// The user's bot language, English if it can't be loaded.
 Future<String> _userLanguage(Snowflake userId) async {
   try {
     final language = await withConnection((connection) async {
@@ -33,11 +34,13 @@ Future<String> _userLanguage(Snowflake userId) async {
   }
 }
 
+/// Whether Discord manages the role (bot, integration or booster role), so nobody can assign it.
 bool isManagedRole(Role role) =>
     role.tags?.botId != null ||
     role.tags?.integrationId != null ||
     role.tags?.isPremiumSubscriber == true;
 
+/// The roles that can be picked as team roles in /setup: no @everyone and no managed roles.
 Future<List<Role>> teamRoles(Guild guild) async {
   final roles = await guild.roles.list();
   return roles
@@ -49,6 +52,8 @@ Future<List<Role>> teamRoles(Guild guild) async {
     ..sort((a, b) => b.position.compareTo(a.position));
 }
 
+/// Asks the dashboard to run the auto setup and returns its log.
+/// The request is signed with the bot token. Null if the dashboard isn't configured or failed.
 Future<List<({bool ok, String text})>?> runAutoSetup({
   required Guild guild,
   required List<String> areas,

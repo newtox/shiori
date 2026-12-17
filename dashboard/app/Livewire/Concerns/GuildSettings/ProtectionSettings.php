@@ -50,6 +50,9 @@ trait ProtectionSettings
 
     public ?string $protectionNotice = null;
 
+    /**
+     * Fills the form fields of these sections from the saved settings.
+     */
     protected function loadProtectionSettings(Guild $row): void
     {
         $this->modlogChannel = $row->modlog_channel;
@@ -69,6 +72,16 @@ trait ProtectionSettings
         $this->raidUntil = $row->raidActive() ? $row->raid_until->toIso8601String() : null;
     }
 
+    /**
+     * Returns the validation rules of these sections, keyed by section.
+     * Only IDs from the given lists are accepted, so a deleted or foreign channel or role can't be saved.
+     *
+     * @param  list<string>  $channelIds  Text channels of the server.
+     * @param  list<string>  $categoryIds
+     * @param  list<string>  $roleIds  Roles the bot can assign.
+     * @param  list<string>  $mentionableRoleIds  All roles of the server.
+     * @return array<string, array<string, mixed>>
+     */
     protected function protectionSettingsRules(array $channelIds, array $categoryIds, array $roleIds, array $mentionableRoleIds): array
     {
         return [
@@ -89,6 +102,12 @@ trait ProtectionSettings
         ];
     }
 
+    /**
+     * Turns the form fields of a section into the database columns to save.
+     * Returns null if the section doesn't belong to these settings, so the next group is asked.
+     *
+     * @return array<string, mixed>|null
+     */
     protected function protectionSettingsFields(string $section): ?array
     {
         return match ($section) {
@@ -141,6 +160,9 @@ trait ProtectionSettings
         $this->protectionNotice = __('protection.post_done');
     }
 
+    /**
+     * Ends the raid mode right away instead of waiting until it runs out.
+     */
     public function endRaid(): void
     {
         abort_if(app(GuildAccess::class)->find(Auth::user(), $this->guildId) === null, 403);

@@ -17,6 +17,16 @@ class ProfileCardData
 
     public function __construct(private readonly Discord $discord) {}
 
+    /**
+     * Collects everything ProfileCard::render() needs for a user: the equipped items, avatar, accent color,
+     * level and stats. Server level and rank are only added if levels are on for that server.
+     * The avatar is raw image data and the stats are already formatted.
+     *
+     * @param  string  $userId
+     * @param  string|null  $guildId  The server the card is shown for.
+     * @param  array<string, ShopItem>  $previews  Items to show instead of the equipped ones, keyed by type, e.g. in the shop preview.
+     * @return array{background: ?array{path: ?string, animated: bool}, frame: ?array{path: ?string, animated: bool}, bar: ?array{path: ?string, animated: bool}, avatar: ?string, avatar_animated: ?array{path: string, animated: true}, accent: string, level: array{level: int, current: int, needed: int}, stats: array<string, string>}
+     */
     public function build(string $userId, ?string $guildId = null, array $previews = []): array
     {
         $user = BotUser::forDiscordId($userId);
@@ -56,6 +66,10 @@ class ProfileCardData
         ];
     }
 
+    /**
+     * Downloads the user's avatar as a still image and caches it for an hour.
+     * Returns the raw image data, or null if it couldn't be loaded.
+     */
     private function avatar(string $userId): ?string
     {
         $cached = Cache::remember("card:avatar:{$userId}", 3600, function () use ($userId) {
@@ -78,6 +92,12 @@ class ProfileCardData
         return $cached !== '' ? base64_decode($cached) : null;
     }
 
+    /**
+     * Downloads the user's animated avatar once and keeps it on disk.
+     * Returns null if the avatar isn't animated or couldn't be downloaded.
+     *
+     * @return array{path: string, animated: true}|null
+     */
     private function animatedAvatar(string $userId): ?array
     {
         $hash = rescue(fn () => $this->discord->user($userId)['avatar'] ?? null, null, report: false);
@@ -103,6 +123,9 @@ class ProfileCardData
         return ['path' => $disk->path($file), 'animated' => true];
     }
 
+    /**
+     * Formats a number with spaces as thousands separators, e.g. 12 345.
+     */
     private function number(int $value): string
     {
         return number_format($value, 0, '', ' ');

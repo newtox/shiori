@@ -16,6 +16,8 @@ final clientLanguageCheck = Check(
   name: clientLanguageCheckName,
 );
 
+/// Sets the bot language to the user's Discord language on their first command,
+/// but only if they haven't picked a language or used a command yet.
 Future<void> _applyClientLanguage(CommandContext context) async {
   if (context is! InteractionContextData) return;
 
@@ -38,6 +40,7 @@ Future<void> _applyClientLanguage(CommandContext context) async {
   }
 }
 
+/// The bot language for a Discord locale, or null if the bot doesn't support it.
 String? botLanguageFor(Locale? locale) => switch (locale) {
       Locale.da => 'da_dk',
       Locale.de => 'de_de',

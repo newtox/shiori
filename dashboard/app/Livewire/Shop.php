@@ -70,6 +70,12 @@ class Shop extends Component
         unset($this->previews[$this->tab]);
     }
 
+    /**
+     * Runs a shop action and shows the translated success or error message.
+     *
+     * @param  callable  $action  Throws a RuntimeException with a translation key if it fails.
+     * @param  string  $successKey
+     */
     private function run(callable $action, string $successKey): void
     {
         try {

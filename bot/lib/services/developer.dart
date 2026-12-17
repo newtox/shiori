@@ -40,6 +40,8 @@ const _readOnlyStatements = {
   'with',
 };
 
+/// Wraps the code of the eval command into a small Dart program. Import lines are moved to the top,
+/// a single expression without a semicolon is returned as the result.
 String _evalSource(String code) {
   final lines = code.trim().split('\n');
   bool isImport(String line) => line.trimLeft().startsWith('import ');
@@ -75,6 +77,7 @@ Future<void> main(List<String> args, SendPort port) async {
 ''';
 }
 
+/// Turns a database value into table text, cut off after a maximum width.
 String _cell(Object? value) {
   final text = switch (value) {
     null => 'NULL',
@@ -87,6 +90,7 @@ String _cell(Object? value) {
       : text;
 }
 
+/// Formats query results as a plain text table with a header row.
 String _table(Results results) {
   final columns = results.fields.map((field) => field.name ?? '?').toList();
   final rows = results
@@ -118,6 +122,8 @@ String _table(Results results) {
   ].join('\n');
 }
 
+/// Runs Dart code from the eval command in a separate isolate, so it can't crash the bot,
+/// and stops it after a timeout. Returns the output, the result or the error.
 Future<EvalResult> evaluate(String code) async {
   final port = ReceivePort();
   final errors = ReceivePort();
@@ -156,6 +162,8 @@ Future<EvalResult> evaluate(String code) async {
   }
 }
 
+/// Runs a single SELECT, SHOW, DESCRIBE, EXPLAIN or WITH statement in a read-only transaction
+/// and returns the result as a text table. Throws an [ArgumentError] for anything else.
 Future<String> runReadOnlyQuery(String query) async {
   final statement = query.trim().replaceFirst(RegExp(r';\s*$'), '');
   final keyword = statement.split(RegExp(r'\s+')).first.toLowerCase();
@@ -174,6 +182,7 @@ Future<String> runReadOnlyQuery(String query) async {
   });
 }
 
+/// Sends the output as a code block, or as a Hastebin link if it is too long for one message.
 Future<void> respondWithOutput(
   InteractiveContext context,
   String content, {

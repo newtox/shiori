@@ -20,6 +20,10 @@ class CardController extends Controller
         ShopItem::BAR => 'bar',
     ];
 
+    /**
+     * Returns the profile card image of a user. The query string can preview shop items and pick
+     * the server for level and rank. Animated cards are cached on disk, because they take a while to render.
+     */
     public function show(Request $request, string $user, ProfileCardData $data, ProfileCard $card): Response
     {
         $guild = (string) $request->query('guild');

@@ -14,6 +14,9 @@ trait PicksMember
 
     public array $picked = [];
 
+    /**
+     * Picks a member of the chosen server in the member picker. The user can't pick themselves.
+     */
     public function pickMember(string $id): void
     {
         $guild = $this->pickableGuild();
@@ -42,6 +45,9 @@ trait PicksMember
         $this->pickSearch = '';
     }
 
+    /**
+     * Returns the ID of the picked member, or null if nothing is picked or the member left the server.
+     */
     protected function pickedMemberId(): ?string
     {
         $id = $this->picked['id'] ?? null;
@@ -59,6 +65,11 @@ trait PicksMember
         $this->pickSearch = '';
     }
 
+    /**
+     * Returns what the member picker shows: the servers to choose from and the search matches.
+     *
+     * @return array{pickGuilds: list<array<string, mixed>>, pickMatches: list<array<string, mixed>>}
+     */
     protected function pickerData(): array
     {
         $guilds = $this->pickableGuilds();

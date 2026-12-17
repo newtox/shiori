@@ -20,6 +20,9 @@ class SourceManager
         private readonly Premium $premium,
     ) {}
 
+    /**
+     * Returns how many streamers the server may follow: more with Server Premium.
+     */
     public function limit(string $guildId): int
     {
         return $this->premium->isGuildPremium($guildId)
@@ -27,6 +30,17 @@ class SourceManager
             : config('shiori.streams.free_limit');
     }
 
+    /**
+     * Adds a Twitch streamer or YouTube channel to the server. Several servers share one source,
+     * so webhooks are only registered once. A streamer who is live right now is marked as such,
+     * so the current stream isn't announced.
+     *
+     * @param  string  $guildId
+     * @param  string  $platform  StreamSource::TWITCH or StreamSource::YOUTUBE.
+     * @param  string  $input  Login, link, channel ID or @handle, as the user typed it.
+     *
+     * @throws RuntimeException with a translation key, e.g. streams.limit, streams.not_found or streams.already_added
+     */
     public function add(string $guildId, string $platform, string $input): StreamSubscription
     {
         if (StreamSubscription::query()->where('guild', $guildId)->count() >= $this->limit($guildId)) {
@@ -49,6 +63,9 @@ class SourceManager
         return StreamSubscription::create(['guild' => $guildId, 'stream_source_id' => $source->id]);
     }
 
+    /**
+     * Removes a subscription. If no server follows the source anymore, its webhooks are removed too.
+     */
     public function remove(StreamSubscription $subscription): void
     {
         $source = $subscription->source;
@@ -59,6 +76,10 @@ class SourceManager
         }
     }
 
+    /**
+     * Makes sure the platform notifies Shiori: Twitch EventSub for online and offline,
+     * or a YouTube WebSub subscription that is renewed if it runs out within two days. Errors are only reported.
+     */
     public function ensureHooks(StreamSource $source): void
     {
         try {
@@ -74,6 +95,9 @@ class SourceManager
         }
     }
 
+    /**
+     * Marks a Twitch streamer as live if they are streaming right now.
+     */
     public function markLive(StreamSource $source): void
     {
         if ($source->platform !== StreamSource::TWITCH || $source->live_item) {
@@ -89,6 +113,9 @@ class SourceManager
         }
     }
 
+    /**
+     * Removes the platform webhooks of a source and deletes it.
+     */
     public function dropSource(StreamSource $source): void
     {
         try {
@@ -106,6 +133,11 @@ class SourceManager
         $source->delete();
     }
 
+    /**
+     * Finds the Twitch user for a login or link and saves it as a source.
+     *
+     * @throws RuntimeException streams.not_found or streams.twitch_error
+     */
     private function twitchSource(string $input): StreamSource
     {
         $login = strtolower(trim(preg_replace('~^(?:https?://)?(?:www\.|m\.)?twitch\.tv/~i', '', trim($input)), '/@ '));
@@ -130,6 +162,12 @@ class SourceManager
         );
     }
 
+    /**
+     * Finds the YouTube channel for an ID, link or @handle and saves it as a source.
+     *
+     * @throws RuntimeException streams.not_found or streams.youtube_unreachable
+     * @throws PlatformException streams.youtube_api_error, with YouTube's reason
+     */
     private function youtubeSource(string $input): StreamSource
     {
         try {
@@ -158,6 +196,9 @@ class SourceManager
         );
     }
 
+    /**
+     * Returns YouTube's error message for the user, or the HTTP status if there is none.
+     */
     private function youtubeReason(RequestException $e): string
     {
         $message = trim(strip_tags((string) $e->response->json('error.message')));

@@ -16,10 +16,12 @@ String numberWithCommas(num numb) {
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
 }
 
+/// Inserts invisible characters after backticks and @, so text can't break code blocks or ping anyone.
 String clean(String text) {
   return text.replaceAll('`', '`\u{200B}').replaceAll('@', '@\u{200B}');
 }
 
+/// Turns text into mocking text by capitalizing random letters.
 String mock(String text) {
   final random = Random();
   var result = StringBuffer();
@@ -36,6 +38,7 @@ String mock(String text) {
   return result.toString();
 }
 
+/// Sorts roles from highest to lowest position.
 int compare(Role a, Role b) {
   if (a.position > b.position) {
     return -1;
@@ -46,6 +49,7 @@ int compare(Role a, Role b) {
   }
 }
 
+/// Uploads text to Shiori's Hastebin and returns the link. Throws if the upload fails.
 Future<String> uploadToHastebin(String content) async {
   final uri = Uri.https('hastebin.newtox.de', '/documents');
 

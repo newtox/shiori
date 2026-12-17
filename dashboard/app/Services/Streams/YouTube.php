@@ -22,6 +22,9 @@ class YouTube
         return 'https://www.youtube.com/xml/feeds/videos.xml?channel_id='.$channelId;
     }
 
+    /**
+     * Returns the channel ID from a WebSub topic URL, or null if it has none.
+     */
     public static function channelIdFromTopic(string $topic): ?string
     {
         parse_str((string) parse_url($topic, PHP_URL_QUERY), $query);
@@ -30,6 +33,14 @@ class YouTube
         return is_string($id) && preg_match('/^UC[\w-]{22}$/', $id) ? $id : null;
     }
 
+    /**
+     * Finds a YouTube channel by channel ID, channel link or @handle.
+     * Returns null if the input is none of these.
+     *
+     * @return array{id: string, name: string, handle: ?string, avatar: ?string}|null
+     *
+     * @throws RuntimeException streams.youtube_need_id: a handle was given but no API key is set
+     */
     public function resolve(string $input): ?array
     {
         $input = trim($input);
@@ -49,6 +60,12 @@ class YouTube
         return null;
     }
 
+    /**
+     * Asks YouTube's WebSub hub to notify Shiori about new videos of the channel.
+     *
+     * @param  string  $channelId
+     * @param  string  $mode  subscribe or unsubscribe.
+     */
     public function subscribe(string $channelId, string $mode = 'subscribe'): void
     {
         Http::asForm()->timeout(10)->post(self::HUB, [
@@ -61,6 +78,12 @@ class YouTube
         ])->throw();
     }
 
+    /**
+     * Checks that a WebSub request really comes from YouTube, using the shared secret.
+     *
+     * @param  string  $body
+     * @param  string  $header  The X-Hub-Signature header, e.g. sha1=abc.
+     */
     public function validSignature(string $body, string $header): bool
     {
         [$algo, $hash] = array_pad(explode('=', $header, 2), 2, '');
@@ -71,6 +94,11 @@ class YouTube
         return hash_equals(hash_hmac($algo, $body, $this->secret()), $hash);
     }
 
+    /**
+     * Reads the video entries from a WebSub notification. Invalid XML gives an empty list.
+     *
+     * @return list<array{video: string, channel: string, title: string, published: ?string}>
+     */
     public static function parseFeed(string $xml): array
     {
         $previous = libxml_use_internal_errors(true);
@@ -100,6 +128,13 @@ class YouTube
         return $entries;
     }
 
+    /**
+     * Loads title, thumbnail and live status of up to 50 videos. Returns an empty array without an API key.
+     * The live value is none, upcoming or live.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, array{live: string, title: string, thumbnail: ?string, ended: bool, started: ?string}>
+     */
     public function videos(array $ids): array
     {
         if (! $this->hasApiKey() || $ids === []) {
@@ -126,6 +161,12 @@ class YouTube
         return $videos;
     }
 
+    /**
+     * Loads a channel by ID. Without an API key the public feed is read instead,
+     * which only gives the name.
+     *
+     * @return array{id: string, name: string, handle: ?string, avatar: ?string}|null
+     */
     private function byId(string $id): ?array
     {
         if ($this->hasApiKey()) {
@@ -149,11 +190,20 @@ class YouTube
         return ['id' => $id, 'name' => $name ?: $id, 'handle' => null, 'avatar' => null];
     }
 
+    /**
+     * @return array{id: string, name: string, handle: ?string, avatar: ?string}|null
+     */
     private function byHandle(string $handle): ?array
     {
         return $this->channel(['forHandle' => '@'.ltrim($handle, '@')]);
     }
 
+    /**
+     * Loads a channel through the YouTube API.
+     *
+     * @param  array<string, string>  $query  id or forHandle.
+     * @return array{id: string, name: string, handle: ?string, avatar: ?string}|null
+     */
     private function channel(array $query): ?array
     {
         $item = Http::timeout(10)->get('https://www.googleapis.com/youtube/v3/channels', $query + [
@@ -173,6 +223,9 @@ class YouTube
         ];
     }
 
+    /**
+     * @throws RuntimeException if the webhook secret is shorter than 10 characters
+     */
     private function secret(): string
     {
         $secret = (string) config('shiori.streams.webhook_secret');

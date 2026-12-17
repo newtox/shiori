@@ -64,6 +64,12 @@ class VerifyController extends Controller
         return view('verify', [...$state, 'status' => 'done']);
     }
 
+    /**
+     * Works out what the verify page shows: disabled, not_member, pending (still has the verify role)
+     * or verified.
+     *
+     * @return array<string, mixed>
+     */
     private function state(Request $request, string $guild): array
     {
         $settings = Guild::query()->find($guild);
@@ -101,6 +107,9 @@ class VerifyController extends Controller
         return [...$state, 'status' => $pending ? 'pending' : 'verified'];
     }
 
+    /**
+     * Checks the Cloudflare Turnstile captcha. Passes if Turnstile isn't configured.
+     */
     private function passedChallenge(Request $request): bool
     {
         $secret = config('shiori.turnstile.secret_key');

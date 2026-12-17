@@ -14,6 +14,10 @@ class SetLocale
         return $next($request);
     }
 
+    /**
+     * Picks the dashboard language: the user's bot language, then the one chosen in this session,
+     * then the browser's preferred language, then the default.
+     */
     private function resolve(Request $request): string
     {
         $locales = config('app.locales');

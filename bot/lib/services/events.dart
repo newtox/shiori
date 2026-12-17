@@ -56,6 +56,7 @@ bool isBotReady = false;
 
 final Map<Snowflake, (String, int)> _knownGuilds = {};
 
+/// Posts a colored line to the bot's own log channel, e.g. when it joins a server.
 Future<void> _sendLog(NyxxGateway client, String color, String text) async {
   final channel = await client.channels[logChannel].get();
   if (channel is! TextChannel) return;
@@ -72,6 +73,7 @@ Future<void> _sendLog(NyxxGateway client, String color, String text) async {
   ));
 }
 
+/// The username, with the display name in brackets if it is different.
 String _userLabel(User? user) {
   if (user == null) return '';
   final name = user.globalName;
@@ -80,6 +82,8 @@ String _userLabel(User? user) {
       : '${user.username} ($name)';
 }
 
+/// Whether a member who left was banned or kicked, so no goodbye message is sent for them.
+/// Waits a moment first, because the ban or kick shows up a little later than the leave.
 Future<bool> _removedByModerator(Guild guild, Snowflake userId) async {
   await Future.delayed(_removalCheckDelay);
 
@@ -100,6 +104,7 @@ Future<bool> _removedByModerator(Guild guild, Snowflake userId) async {
   }
 }
 
+/// Registers the checks and listeners that run around every command.
 CommandsPlugin setupCommandHandler(CommandsPlugin commands) {
   commands.check(blacklistCheck);
   commands.check(clientLanguageCheck);
@@ -148,6 +153,8 @@ CommandsPlugin setupCommandHandler(CommandsPlugin commands) {
   return commands;
 }
 
+/// Runs once the bot is connected: on the first connect it remembers the start time and syncs
+/// Discord store purchases, then it sets the status and removes data of servers the bot was removed from.
 void setupReadyHandler(NyxxGateway client) async {
   client.onReady.listen((event) async {
     if (!isBotReady) {
@@ -165,6 +172,8 @@ void setupReadyHandler(NyxxGateway client) async {
   });
 }
 
+/// Handles joining a server: leaves blacklisted ones, creates the settings row,
+/// sets the nickname and logs new servers. Servers the bot was already on are only prepared, not logged.
 void setupGuildCreateHandler(NyxxGateway client) async {
   client.onGuildCreate.listen((event) async {
     try {
@@ -189,6 +198,8 @@ void setupGuildCreateHandler(NyxxGateway client) async {
   });
 }
 
+/// Handles a new member: runs the join protection first, then gives the autorole
+/// (not while they still have to verify) and sends the welcome message.
 void setupGuildMemberAddHandler(NyxxGateway client) async {
   client.onGuildMemberAdd.listen((event) async {
     final connection = await getMySqlConnection();
@@ -255,6 +266,7 @@ void setupGuildMemberAddHandler(NyxxGateway client) async {
   });
 }
 
+/// Sends the goodbye message when a member leaves, unless a moderator kicked or banned them.
 void setupGuildMemberRemoveHandler(NyxxGateway client) async {
   client.onGuildMemberRemove.listen((event) async {
     final connection = await getMySqlConnection();
@@ -311,6 +323,7 @@ void setupGuildMemberRemoveHandler(NyxxGateway client) async {
   });
 }
 
+/// Logs when the bot leaves a server. Servers that are only unavailable during a Discord outage are skipped.
 void setupGuildDeleteHandler(NyxxGateway client) async {
   client.onGuildDelete.listen((event) async {
     try {
@@ -329,6 +342,7 @@ void setupGuildDeleteHandler(NyxxGateway client) async {
   });
 }
 
+/// Answers command errors with a fitting message, e.g. wrong input, blacklisted user or a failed check.
 void setupErrorHandler(CommandsPlugin commands) async {
   commands.onCommandError.listen((error) async {
     if (error is ConverterFailedException) {
@@ -352,6 +366,8 @@ void setupErrorHandler(CommandsPlugin commands) async {
   });
 }
 
+/// Prepares every command: creates the server's settings row if needed and acknowledges
+/// the interaction right away, unless the command opens a modal.
 void setupCommandPreCallHandler(
     CommandsPlugin commands, NyxxGateway client) async {
   commands.onPreCall.listen((context) async {
@@ -373,6 +389,7 @@ void setupCommandPreCallHandler(
   });
 }
 
+/// Logs every used command to the log channel, except the owner's.
 void setupCommandPostCallHandler(
     CommandsPlugin commands, NyxxGateway client) async {
   commands.onPostCall.listen((context) async {

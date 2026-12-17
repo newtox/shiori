@@ -15,6 +15,11 @@ class TicketType extends Model
         return ['position' => 'integer'];
     }
 
+    /**
+     * Returns the IDs of the roles that may handle tickets of this type.
+     *
+     * @return list<string>
+     */
     public function roleIds(): array
     {
         return array_values(array_filter(explode(',', (string) $this->roles)));

@@ -32,6 +32,7 @@ Future<DiscordColor?> getUserColorFromDatabase(Snowflake userId) async {
   }
 }
 
+/// The roles of a member or server as mentions, at most 40, separated by commas.
 Future<String> getRoles(dynamic type) async {
   if (!(type is Member || type is Guild)) {
     throw ArgumentError('The type must be either Member or Guild.');
@@ -55,6 +56,7 @@ Future<String> getRoles(dynamic type) async {
   return roles.take(40).map((role) => '<@&${role.id}>').join(', ');
 }
 
+/// Lists the commands of a category from the command files, for the help text.
 String generateCommands(String category) {
   String commandsListed = '';
 
@@ -76,6 +78,7 @@ String generateCommands(String category) {
   return commandsListed;
 }
 
+/// Picks a status from the list every two minutes. The list currently has one entry.
 void randomStatus(ReadyEvent event) {
   final List<Map<String, dynamic>> options = [
     {
@@ -110,6 +113,7 @@ void randomStatus(ReadyEvent event) {
   }
 }
 
+/// Splits text into parts of at most [maxLength] characters, so each fits into one message.
 List<String> splitMessage(String message, {int maxLength = 2000}) {
   List<String> chunks = [];
   while (message.length > maxLength) {

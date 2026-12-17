@@ -6,6 +6,10 @@ class Duration
 {
     private const UNITS = ['w' => 604800, 'd' => 86400, 'h' => 3600, 'm' => 60, 's' => 1];
 
+    /**
+     * Turns input like "1h 30m" (units s, m, h, d, w) into seconds.
+     * Returns null for invalid input or zero.
+     */
     public static function parse(?string $input): ?int
     {
         $input = strtolower(trim((string) $input));
@@ -23,6 +27,9 @@ class Duration
         return $seconds > 0 ? $seconds : null;
     }
 
+    /**
+     * Formats seconds like 1d 2h 5m. Zero or null gives a dash.
+     */
     public static function format(?int $seconds): string
     {
         if (! $seconds) {

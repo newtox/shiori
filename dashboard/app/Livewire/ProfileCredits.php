@@ -84,6 +84,9 @@ class ProfileCredits extends Component
         return number_format($amount, 0, '', "\u{00A0}")."\u{00A0}".config('shiori.currency');
     }
 
+    /**
+     * Formats the waiting time until the next daily reward in hours and minutes, at least one minute.
+     */
     private static function duration(int $seconds): string
     {
         $hours = intdiv($seconds, 3600);

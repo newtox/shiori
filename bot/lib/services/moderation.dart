@@ -35,11 +35,14 @@ bool _queueBusy = false;
 
 bool _expiryBusy = false;
 
+/// The display name with the username in brackets, or just the username if both are the same.
 String _name(User user) =>
     user.globalName != null && user.globalName != user.username
         ? '${user.globalName} (${user.username})'
         : user.username;
 
+/// Loads the server's moderation settings: mod log channel, direct messages and appeals.
+/// Defaults if the server has no settings row yet.
 Future<Map<String, dynamic>> _guildSettings(Snowflake guildId) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -55,6 +58,7 @@ Future<Map<String, dynamic>> _guildSettings(Snowflake guildId) =>
       };
     });
 
+/// The position of the highest of the given roles, 0 if there is none.
 int _highestPosition(
     Iterable<Snowflake> roleIds, Map<Snowflake, int> positions) {
   var highest = 0;
@@ -65,6 +69,8 @@ int _highestPosition(
   return highest;
 }
 
+/// Tells the punished user by direct message what happened, why and for how long.
+/// Bans get a link to the appeal page if appeals are on. Returns whether the message arrived.
 Future<bool> _sendDm(NyxxGateway client, User target, Guild guild, String type,
     String? reason, Duration? duration,
     {bool appeals = false}) async {
@@ -102,6 +108,7 @@ Future<bool> _sendDm(NyxxGateway client, User target, Guild guild, String type,
   }
 }
 
+/// Applies the server's warn rule for the user's number of active warns, e.g. a timeout after three warns.
 Future<void> _escalate(NyxxGateway client, Guild guild, User target) async {
   final rule = await withConnection((connection) async {
     final count = await connection.query(
@@ -140,6 +147,8 @@ Future<void> _escalate(NyxxGateway client, Guild guild, User target) async {
   }
 }
 
+/// Creates cases for bans, unbans, kicks and timeouts that moderators did directly in Discord,
+/// so they show up in the mod log too. Actions of the bot itself are skipped.
 Future<void> _handleAuditEntry(
     NyxxGateway client, GuildAuditLogCreateEvent event) async {
   final entry = event.entry;
@@ -190,6 +199,7 @@ Future<void> _handleAuditEntry(
   await postModlog(client, guild, modCase, moderator);
 }
 
+/// Carries out moderation actions queued by the dashboard, ten at a time, and saves the result.
 Future<void> _processQueue(NyxxGateway client) async {
   final rows = await withConnection((connection) async {
     final pending = await connection.query(
@@ -249,6 +259,7 @@ Future<void> _processQueue(NyxxGateway client) async {
   }
 }
 
+/// Ends timeouts that ran out and lifts temporary bans whose time is up.
 Future<void> _expire(NyxxGateway client) async {
   final bans = await withConnection((connection) async {
     await connection.query(
@@ -282,6 +293,8 @@ Future<void> _expire(NyxxGateway client) async {
   }
 }
 
+/// Turns input like "1h 30m" (units s, m, h, d, w) into a duration.
+/// Returns null for invalid input or zero.
 Duration? parseDuration(String input) {
   final matches =
       RegExp(r'(\d+)\s*([smhdw])', caseSensitive: false).allMatches(input);
@@ -304,9 +317,11 @@ Duration? parseDuration(String input) {
   return seconds > 0 ? Duration(seconds: seconds) : null;
 }
 
+/// Same as [parseDuration], but empty input gives null instead of an error.
 Duration? parseOptionalDuration(String? input) =>
     input == null || input.trim().isEmpty ? null : parseDuration(input);
 
+/// Formats a duration like 1d 2h 5m.
 String formatDuration(Duration duration) {
   final parts = <String>[];
   var rest = duration.inSeconds;
@@ -319,6 +334,9 @@ String formatDuration(Duration duration) {
   return parts.isEmpty ? '0s' : parts.join(' ');
 }
 
+/// Makes sure the moderator may act on the target: not themselves, the owner or the bot,
+/// and both the moderator and the bot must be above the target's highest role.
+/// With [requireMember] the target must be on the server. Throws a [ModerationException] otherwise.
 Future<void> checkHierarchy(
     NyxxGateway client, Guild guild, Snowflake moderatorId, Snowflake targetId,
     {bool requireMember = false}) async {
@@ -350,6 +368,8 @@ Future<void> checkHierarchy(
   }
 }
 
+/// Makes sure the user has the Discord permission the action needs. Owner and admins always may.
+/// Throws a [ModerationException] otherwise.
 Future<void> checkPermission(Guild guild, Snowflake userId, String type) async {
   if (userId == guild.ownerId) return;
 
@@ -369,6 +389,10 @@ Future<void> checkPermission(Guild guild, Snowflake userId, String type) async {
   }
 }
 
+/// Carries out a moderation action on Discord: checks the input, informs the user by direct message
+/// (before a kick or ban, while it still arrives), creates the case and posts it to the mod log.
+/// A warn may trigger the server's warn rules. [source] says where the action came from,
+/// e.g. command or dashboard.
 Future<ModCase> performAction(
   NyxxGateway client, {
   required Guild guild,
@@ -455,6 +479,8 @@ Future<ModCase> performAction(
   return modCase;
 }
 
+/// Saves a case with the next case number of the server. Unbans and untimeouts end the matching
+/// active case. Two cases at the same time can get the same number, then the insert is retried.
 Future<ModCase> createCase({
   required Snowflake guildId,
   required String type,
@@ -518,6 +544,7 @@ Future<ModCase> createCase({
   });
 }
 
+/// Builds the embed of a case in the language of [reader].
 Future<EmbedBuilder> caseEmbed(ModCase modCase, User reader) async {
   final fields = <EmbedFieldBuilder>[
     EmbedFieldBuilder(
@@ -558,6 +585,7 @@ Future<EmbedBuilder> caseEmbed(ModCase modCase, User reader) async {
   );
 }
 
+/// Posts a case to the mod log channel and remembers the message. Does nothing without a mod log channel.
 Future<void> postModlog(
     NyxxGateway client, Guild guild, ModCase modCase, User reader,
     {String? channelId, bool dmSent = false}) async {
@@ -578,6 +606,7 @@ Future<void> postModlog(
   }
 }
 
+/// The latest cases of the server, optionally only of one user.
 Future<List<ModCase>> casesFor(Snowflake guildId,
         {Snowflake? userId, int limit = 10}) =>
     withConnection((connection) async {
@@ -587,6 +616,7 @@ Future<List<ModCase>> casesFor(Snowflake guildId,
       return rows.map(ModCase.fromRow).toList();
     });
 
+/// Loads a case by its number on the server, or null if there is none.
 Future<ModCase?> caseByNumber(Snowflake guildId, int number) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -595,6 +625,8 @@ Future<ModCase?> caseByNumber(Snowflake guildId, int number) =>
       return rows.isEmpty ? null : ModCase.fromRow(rows.first);
     });
 
+/// Runs a moderation slash command: checks hierarchy and permissions, carries out the action
+/// and answers with the result or the reason it failed.
 Future<void> runModerationCommand(
   ChatContext context, {
   required String type,
@@ -634,6 +666,7 @@ Future<void> runModerationCommand(
   }
 }
 
+/// Listens to the audit log and regularly works through the dashboard queue and expired punishments.
 void setupModerationHandlers(NyxxGateway client) {
   client.onGuildAuditLogCreate.listen((event) async {
     try {

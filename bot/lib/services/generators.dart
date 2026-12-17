@@ -25,6 +25,7 @@ final _crcTable = List<int>.generate(256, (n) {
 String _pick(String characters) =>
     characters[_random.nextInt(characters.length)];
 
+/// The CRC32 checksum a PNG chunk needs.
 int _crc32(List<int> bytes) {
   var crc = 0xffffffff;
   for (final byte in bytes) {
@@ -40,11 +41,14 @@ List<int> _uint32(int value) => [
       value & 0xff,
     ];
 
+/// Builds one PNG chunk: length, type, data and checksum.
 List<int> _pngChunk(String type, List<int> data) {
   final body = [...type.codeUnits, ...data];
   return [..._uint32(data.length), ...body, ..._uint32(_crc32(body))];
 }
 
+/// A random password with at least one lowercase letter, uppercase letter, digit
+/// and (unless [symbols] is false) symbol.
 String generatePassword(int length, {bool symbols = true}) {
   final groups = [_lowercase, _uppercase, _digits, if (symbols) _symbols];
   final all = groups.join();
@@ -55,6 +59,7 @@ String generatePassword(int length, {bool symbols = true}) {
   return characters.take(length).join();
 }
 
+/// A random hex string of [bytes] bytes.
 String generateHex(int bytes) => [
       for (var i = 0; i < bytes; i++)
         _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
@@ -96,6 +101,7 @@ String colorHex(int color) => '#${color.toRadixString(16).padLeft(6, '0')}';
   );
 }
 
+/// A square PNG filled with one color, built by hand so no image library is needed.
 Uint8List colorPng(int color, {int size = 128}) {
   final (r, g, b) = colorRgb(color);
   final row = [

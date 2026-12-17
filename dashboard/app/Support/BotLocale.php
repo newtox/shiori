@@ -6,6 +6,9 @@ use App\Models\BotUser;
 
 final class BotLocale
 {
+    /**
+     * Returns the dashboard locale that matches the language the user set for the bot.
+     */
     public static function forUser(string $userId): string
     {
         $language = BotUser::query()->find($userId)?->language ?? BotUser::DEFAULT_LANGUAGE;
@@ -14,6 +17,10 @@ final class BotLocale
         return $locale === false ? config('app.locale') : $locale;
     }
 
+    /**
+     * Turns a Discord locale into a bot language. Matches the exact locale first, then the language
+     * alone (pt-BR falls back to pt). Returns null if the bot doesn't support it.
+     */
     public static function fromDiscord(?string $discordLocale): ?string
     {
         if ($discordLocale === null || $discordLocale === '') {
@@ -32,6 +39,10 @@ final class BotLocale
         return $locales->first(fn (array $l) => strtolower(explode('-', $l['discord'])[0]) === $base)['bot'] ?? null;
     }
 
+    /**
+     * Sets the bot language to the user's Discord language, but only for new users who haven't
+     * used a command or picked a language yet, so a choice they made is never overwritten.
+     */
     public static function applyClientLanguage(string $userId, ?string $discordLocale): void
     {
         $language = self::fromDiscord($discordLocale);

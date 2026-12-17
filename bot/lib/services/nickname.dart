@@ -4,6 +4,7 @@ import 'package:shiori/utils/database.dart';
 const japaneseNickname = 'しおり';
 const _replaceableNicknames = {'Toxbot', 'Shiori'};
 
+/// Sets the bot's nickname to しおり once per server, unless an admin already gave it another nickname.
 Future<void> applyJapaneseNickname(
     NyxxGateway client, GuildCreateEvent event) async {
   final connection = await getMySqlConnection();

@@ -72,6 +72,12 @@ class AdminUsers extends Component
         ]);
     }
 
+    /**
+     * Searches dashboard users by username or display name for the search field.
+     * Needs at least two characters. A plain number is treated as an ID and gives no suggestions.
+     *
+     * @return list<array{id: string, name: string, username: string, avatar: string}>
+     */
     private function matches(): array
     {
         $search = trim($this->search);

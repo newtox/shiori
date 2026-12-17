@@ -24,6 +24,9 @@ class Entitlement extends Model
         ];
     }
 
+    /**
+     * Limits the query to purchases that aren't deleted and are valid right now.
+     */
     public function scopeActive($query)
     {
         $now = now('UTC');

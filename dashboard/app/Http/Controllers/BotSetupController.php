@@ -19,6 +19,10 @@ class BotSetupController extends Controller
         'uk_ua' => 'uk', 'vi_vn' => 'vi', 'th_th' => 'th', 'zh_tw' => 'zh_TW',
     ];
 
+    /**
+     * Runs the auto setup when the bot asks for it (the /setup command).
+     * Only accepts signed requests that are at most MAX_AGE seconds old and returns the setup log.
+     */
     public function __invoke(Request $request, AutoSetup $setup): JsonResponse
     {
         abort_unless(self::validSignature($request), 401);
@@ -43,6 +47,9 @@ class BotSetupController extends Controller
         ]);
     }
 
+    /**
+     * Checks that the request was signed by the bot. The bot token is used as the shared secret.
+     */
     public static function validSignature(Request $request): bool
     {
         $secret = (string) config('services.discord.bot_token');

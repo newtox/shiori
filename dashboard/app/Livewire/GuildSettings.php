@@ -102,6 +102,11 @@ class GuildSettings extends Component
         app(Discord::class)->forgetGuildCache($this->guildId);
     }
 
+    /**
+     * Validates and saves the open settings section, then does what the section needs on Discord:
+     * updates the posted messages after a language change, locks threads in read-only channels
+     * and syncs the AutoMod rules. Problems are shown as notices instead of errors.
+     */
     public function save(): void
     {
         $discord = app(Discord::class);
@@ -268,6 +273,11 @@ class GuildSettings extends Component
         ]);
     }
 
+    /**
+     * Clears channel fields whose channel no longer exists on Discord, so the form can be saved again.
+     *
+     * @param  list<string>  $existingIds
+     */
     private function forgetDeletedChannels(array $existingIds): void
     {
         foreach (['welcomeChannel', 'byeChannel', 'levelupChannel', 'streamChannel', 'starboardChannel', 'modlogChannel', 'verifyChannel', 'ticketCategory', 'ticketLogChannel', 'ticketPanelChannel'] as $property) {
@@ -277,6 +287,9 @@ class GuildSettings extends Component
         }
     }
 
+    /**
+     * @return list<array{id: string, name: string}>
+     */
     private function categories(Discord $discord): array
     {
         return collect($discord->guildChannels($this->guildId))
@@ -287,6 +300,12 @@ class GuildSettings extends Component
             ->all();
     }
 
+    /**
+     * Returns the server's text channels grouped by category, in the order Discord shows them.
+     * Channels without a category come first.
+     *
+     * @return list<array{name: ?string, position: int, channels: list<array{id: string, name: string}>}>
+     */
     private function channelGroups(Discord $discord): array
     {
         $all = collect($discord->guildChannels($this->guildId));
@@ -308,6 +327,12 @@ class GuildSettings extends Component
             ->all();
     }
 
+    /**
+     * Returns the server's roles for the role pickers, highest first. @everyone and bot roles are left out.
+     * Assignable means the role is below the bot's highest role, so the bot can give it to members.
+     *
+     * @return list<array{id: string, name: string, color: ?string, assignable: bool}>
+     */
     private function roles(Discord $discord): array
     {
         $roles = collect($discord->guildRoles($this->guildId));

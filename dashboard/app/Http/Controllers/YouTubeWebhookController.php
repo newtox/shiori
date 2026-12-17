@@ -12,6 +12,9 @@ use function Illuminate\Support\defer;
 
 class YouTubeWebhookController extends Controller
 {
+    /**
+     * Confirms a WebSub subscription or unsubscription for YouTube and saves when it runs out.
+     */
     public function verify(Request $request): Response
     {
         $channelId = YouTube::channelIdFromTopic((string) $request->query('hub_topic'));
@@ -31,6 +34,10 @@ class YouTubeWebhookController extends Controller
         return response((string) $request->query('hub_challenge'), 200, ['Content-Type' => 'text/plain']);
     }
 
+    /**
+     * Handles a WebSub notification about new videos. The work runs after the response.
+     * Requests with a wrong signature are ignored silently.
+     */
     public function notify(Request $request, YouTube $youtube, Announcer $announcer): Response
     {
         $body = $request->getContent();

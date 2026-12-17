@@ -17,16 +17,33 @@ class Twitch
         return config('shiori.streams.twitch_client_id') && config('shiori.streams.twitch_client_secret');
     }
 
+    /**
+     * Loads a Twitch user by login. Returns null if no user has this login.
+     *
+     * @return array<string, mixed>|null
+     */
     public function user(string $login): ?array
     {
         return $this->api()->get('/users', ['login' => $login])->throw()->json('data.0');
     }
 
+    /**
+     * Loads the user's current stream. Returns null if they are offline.
+     *
+     * @return array<string, mixed>|null
+     */
     public function stream(string $userId): ?array
     {
         return $this->api()->get('/streams', ['user_id' => $userId])->throw()->json('data.0');
     }
 
+    /**
+     * Loads who of the given users is live right now, 100 per request.
+     * Returns the streams keyed by user ID. Offline users are missing.
+     *
+     * @param  list<string>  $userIds
+     * @return array<string, array<string, mixed>>
+     */
     public function streams(array $userIds): array
     {
         $streams = [];
@@ -42,16 +59,33 @@ class Twitch
         return $streams;
     }
 
+    /**
+     * Loads the channel info (title and game), which is also set while the user is offline.
+     *
+     * @return array<string, mixed>|null
+     */
     public function channel(string $userId): ?array
     {
         return $this->api()->get('/channels', ['broadcaster_id' => $userId])->throw()->json('data.0');
     }
 
+    /**
+     * Loads the most recent VOD. Returns null if there is none.
+     *
+     * @return array<string, mixed>|null
+     */
     public function latestArchive(string $userId): ?array
     {
         return $this->api()->get('/videos', ['user_id' => $userId, 'type' => 'archive', 'first' => 1])->throw()->json('data.0');
     }
 
+    /**
+     * Registers an EventSub webhook for the user and returns its ID.
+     * If Twitch already has one of this type, its ID is returned instead.
+     *
+     * @param  string  $type  EventSub type, e.g. stream.online.
+     * @param  string  $userId  Twitch user ID.
+     */
     public function subscribe(string $type, string $userId): string
     {
         $response = $this->api()->post('/eventsub/subscriptions', [
@@ -77,6 +111,9 @@ class Twitch
         return $response->throw()->json('data.0.id');
     }
 
+    /**
+     * Removes an EventSub webhook. A webhook that is already gone counts as removed.
+     */
     public function unsubscribe(string $subscriptionId): void
     {
         $response = $this->api()->delete('/eventsub/subscriptions?'.http_build_query(['id' => $subscriptionId]));
@@ -85,6 +122,9 @@ class Twitch
         }
     }
 
+    /**
+     * Checks that a webhook request really comes from Twitch, using the shared secret.
+     */
     public function validSignature(string $messageId, string $timestamp, string $body, string $signature): bool
     {
         $expected = 'sha256='.hash_hmac('sha256', $messageId.$timestamp.$body, $this->secret());
@@ -92,6 +132,11 @@ class Twitch
         return hash_equals($expected, $signature);
     }
 
+    /**
+     * Returns the webhook secret, cut to the 100 characters Twitch allows.
+     *
+     * @throws RuntimeException if it is shorter than 10 characters
+     */
     public function secret(): string
     {
         $secret = (string) config('shiori.streams.webhook_secret');
@@ -115,6 +160,9 @@ class Twitch
             ->withToken($this->token());
     }
 
+    /**
+     * Returns an app access token for the Twitch API. It is cached until five minutes before it expires.
+     */
     private function token(): string
     {
         $cached = Cache::get('twitch:app-token');

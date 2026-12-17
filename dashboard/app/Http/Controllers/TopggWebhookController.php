@@ -8,6 +8,10 @@ use Illuminate\Http\Response;
 
 class TopggWebhookController extends Controller
 {
+    /**
+     * Rewards a vote on top.gg with credits, double on weekends. A vote is only paid once,
+     * even if top.gg sends it again.
+     */
     public function __invoke(Request $request, Economy $economy): Response
     {
         $secret = (string) config('shiori.topgg.webhook_secret');
@@ -44,6 +48,9 @@ class TopggWebhookController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Checks top.gg's signature header and rejects requests older than five minutes.
+     */
     private function validSignature(Request $request, string $secret): bool
     {
         $parts = [];

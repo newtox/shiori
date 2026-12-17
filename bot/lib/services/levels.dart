@@ -14,6 +14,8 @@ export 'package:shiori/services/economy.dart' show levelFromXp, LevelProgress;
 
 final _random = Random();
 
+/// Announces a new server level in the configured channel (or the channel of the message)
+/// and, if the server wants it, by direct message.
 Future<void> _announceLevelUp(
   NyxxGateway client,
   MySqlConnection connection,
@@ -64,6 +66,7 @@ Future<void> _announceLevelUp(
   }
 }
 
+/// Autocomplete choices for the items of a [type] the user can equip, plus the default item.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> _ownedItemChoices(
   AutocompleteContext context,
   String type,
@@ -93,6 +96,7 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> _ownedItemChoices(
   }
 }
 
+/// Formats a number with non-breaking spaces as thousands separators, e.g. 12 345.
 String formatNumber(int value) {
   final digits = value.abs().toString();
   final buffer = StringBuffer(value < 0 ? '-' : '');
@@ -103,8 +107,12 @@ String formatNumber(int value) {
   return buffer.toString();
 }
 
+/// Formats an amount of credits with the currency sign.
 String formatCredits(int value) => '${formatNumber(value)}\u00a0$currency';
 
+/// Gives XP for a message or command: globally if [global] is true and on the server
+/// if [guildId] is set and server levels are on. A new server level is announced,
+/// [channelId] is the channel the message was sent in.
 Future<void> giveXp(
   NyxxGateway client, {
   required User user,
@@ -148,6 +156,7 @@ Future<void> giveXp(
   }
 }
 
+/// Counts a used command and gives XP for it.
 Future<void> countCommand(NyxxGateway client, CommandContext context) async {
   if (context.user.isBot) return;
   try {
@@ -168,6 +177,8 @@ Future<void> countCommand(NyxxGateway client, CommandContext context) async {
   );
 }
 
+/// Loads the profile card image from the dashboard. [guildId] adds server level and rank,
+/// [preview] shows a shop item instead of the equipped one. Null if the dashboard can't be reached.
 Future<({List<int> data, String fileName})?> fetchProfileCard(
   Snowflake userId, {
   Snowflake? guildId,
@@ -213,6 +224,7 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> barChoices(
 ) =>
     _ownedItemChoices(context, 'bar');
 
+/// Equips an item by name for the equip commands. The name `default:<type>` takes the item off.
 Future<void> equipItem(ChatContext context, String type, String name) async {
   final user = context.user;
   try {
@@ -253,6 +265,7 @@ Future<void> equipItem(ChatContext context, String type, String name) async {
   }
 }
 
+/// Autocomplete choices for all shop items, for the admin commands.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> allItemChoices(
   AutocompleteContext context,
 ) async {
@@ -276,6 +289,7 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> allItemChoices(
   }
 }
 
+/// Gives XP for messages on servers. Bots and blacklisted users get none.
 void setupMessageXpHandler(NyxxGateway client) {
   client.onMessageCreate.listen((event) async {
     final author = event.message.author;

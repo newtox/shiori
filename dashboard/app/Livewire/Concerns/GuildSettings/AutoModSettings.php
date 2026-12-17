@@ -64,6 +64,9 @@ trait AutoModSettings
 
     public ?string $scamCheckResult = null;
 
+    /**
+     * Fills the form fields of these sections from the saved settings.
+     */
     protected function loadAutoModSettings(Guild $row): void
     {
         $this->linkInvites = (bool) $row->link_invites;
@@ -89,6 +92,16 @@ trait AutoModSettings
         $this->templateLanguage = $row->messageLocale();
     }
 
+    /**
+     * Returns the validation rules of these sections, keyed by section.
+     * Only IDs from the given lists are accepted, so a deleted or foreign channel or role can't be saved.
+     *
+     * @param  list<string>  $channelIds  Text channels of the server.
+     * @param  list<string>  $categoryIds
+     * @param  list<string>  $roleIds  Roles the bot can assign.
+     * @param  list<string>  $mentionableRoleIds  All roles of the server.
+     * @return array<string, array<string, mixed>>
+     */
     protected function autoModSettingsRules(array $channelIds, array $categoryIds, array $roleIds, array $mentionableRoleIds): array
     {
         return [
@@ -131,6 +144,12 @@ trait AutoModSettings
         ];
     }
 
+    /**
+     * Turns the form fields of a section into the database columns to save.
+     * Returns null if the section doesn't belong to these settings, so the next group is asked.
+     *
+     * @return array<string, mixed>|null
+     */
     protected function autoModSettingsFields(string $section): ?array
     {
         return match ($section) {
@@ -162,6 +181,9 @@ trait AutoModSettings
         };
     }
 
+    /**
+     * Checks the domain typed into the scam check field against the scam list and shows the result.
+     */
     public function checkScamDomain(ScamList $scamList): void
     {
         $host = DomainList::entries($this->scamCheck)[0] ?? '';
@@ -183,6 +205,12 @@ trait AutoModSettings
             : __('protection.scam_check_clean', ['domain' => $host]);
     }
 
+    /**
+     * Takes over an AutoMod rule of another bot or admin that blocks a setting, then syncs the rules again.
+     *
+     * @param  string  $key  A key of AutoMod::RULES.
+     * @param  AutoMod  $autoMod
+     */
     public function adoptRule(string $key, AutoMod $autoMod): void
     {
         abort_if(app(GuildAccess::class)->find(Auth::user(), $this->guildId) === null, 403);
@@ -205,6 +233,9 @@ trait AutoModSettings
         $this->dispatch('saved');
     }
 
+    /**
+     * Validation rule for word lists: at most max words, and none longer than Discord allows.
+     */
     protected function keywordRule(int $max): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) use ($max) {
@@ -219,6 +250,9 @@ trait AutoModSettings
         };
     }
 
+    /**
+     * Validation rule for domain lists: lists the first entries that aren't valid domains.
+     */
     protected function domainRule(): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) {

@@ -66,6 +66,7 @@ Set<String> _scamDomains = {};
 
 bool _raidTimerBusy = false;
 
+/// Loads the server's protection settings and caches them for a while.
 Future<ProtectionSettings?> _settings(Snowflake guildId) async {
   final cached = _settingsCache[guildId];
   if (cached != null &&
@@ -82,6 +83,8 @@ Future<ProtectionSettings?> _settings(Snowflake guildId) async {
   return settings;
 }
 
+/// Hides a new channel from the verify role, so unverified members only see the verify channel.
+/// Channels that already set something for that role, or are hidden from everyone, are left alone.
 Future<void> _hideFromUnverified(NyxxGateway client, Channel channel) async {
   if (channel is! GuildChannel || channel is Thread) return;
   final settings = await _settings(channel.guildId);
@@ -107,6 +110,8 @@ Future<void> _hideFromUnverified(NyxxGateway client, Channel channel) async {
   );
 }
 
+/// Also blocks threads in a new or changed channel where @everyone may not send messages,
+/// if the server turned on read-only threads. Channels that allow threads on purpose are left alone.
 Future<void> _lockThreads(NyxxGateway client, Channel channel) async {
   if (channel is! GuildTextChannel &&
       channel is! GuildAnnouncementChannel &&
@@ -136,6 +141,7 @@ Future<void> _lockThreads(NyxxGateway client, Channel channel) async {
   );
 }
 
+/// Lowercases a host and cuts off a trailing dot and www., so hosts compare the same way.
 String _normalizeHost(String host) {
   var value = host.toLowerCase().trim();
   if (value.endsWith('.')) value = value.substring(0, value.length - 1);
@@ -143,6 +149,7 @@ String _normalizeHost(String host) {
   return value;
 }
 
+/// Whether the host or one of its parent domains is in [domains].
 bool _matches(String host, Set<String> domains) {
   if (domains.isEmpty) return false;
   final parts = host.split('.');
@@ -152,6 +159,7 @@ bool _matches(String host, Set<String> domains) {
   return false;
 }
 
+/// The server an invite code leads to, cached for a while. Null if the invite is invalid.
 Future<Snowflake?> _inviteGuild(NyxxGateway client, String code) async {
   final key = code.toLowerCase();
   final cached = _inviteCache[key];
@@ -170,6 +178,9 @@ Future<Snowflake?> _inviteGuild(NyxxGateway client, String code) async {
   return guildId;
 }
 
+/// Checks the links in a message against the server's rules: scam domains, invites to other servers,
+/// the blocklist and the allowlist. Returns the reason and the offending host, or null if all links are fine.
+/// Invites to the server itself are always allowed.
 Future<(String, String)?> _violation(NyxxGateway client, Snowflake guildId,
     String content, ProtectionSettings settings) async {
   final inviteCodes = _invitePattern
@@ -219,6 +230,8 @@ Future<(String, String)?> _violation(NyxxGateway client, Snowflake guildId,
   return null;
 }
 
+/// Whether the link filter ignores the user: the owner, admins, members with Manage Messages
+/// and members with an exempt role.
 Future<bool> _isExempt(
     Guild guild, Snowflake userId, ProtectionSettings settings) async {
   if (userId == guild.ownerId) return true;
@@ -238,6 +251,7 @@ Future<bool> _isExempt(
       permissions.has(Permissions.manageMessages);
 }
 
+/// Loads the known scam domains from public lists. If no list can be loaded, the old list is kept.
 Future<void> _refreshScamList() async {
   final domains = <String>{};
   for (final url in _scamListUrls) {
@@ -255,6 +269,7 @@ Future<void> _refreshScamList() async {
   if (domains.isNotEmpty) _scamDomains = domains;
 }
 
+/// Posts a protection event, e.g. a deleted link or a raid, to the mod log channel.
 Future<void> _postModlog(
     NyxxGateway client, ProtectionSettings settings, EmbedBuilder embed) async {
   final channelId = settings.modlogChannel;
@@ -270,6 +285,7 @@ Future<void> _postModlog(
   }
 }
 
+/// Kicks a member during a raid. Errors are only logged.
 Future<void> _kick(Guild guild, Snowflake userId) async {
   try {
     await guild.members.delete(userId, auditLogReason: 'Shiori anti-raid');
@@ -278,6 +294,8 @@ Future<void> _kick(Guild guild, Snowflake userId) async {
   }
 }
 
+/// Starts raid mode: raises the verification level (and remembers the old one), saves until when
+/// the raid lasts, logs it and kicks the members who joined in the raid if the server wants that.
 Future<void> _startRaid(NyxxGateway client, Guild guild,
     ProtectionSettings settings, List<Snowflake> joined) async {
   final until =
@@ -345,6 +363,7 @@ Future<void> _startRaid(NyxxGateway client, Guild guild,
   );
 }
 
+/// Ends raid mode on servers where it ran out and restores their old verification level.
 Future<void> _endRaids(NyxxGateway client) async {
   final rows = await withConnection((connection) => connection.query(
       'SELECT * FROM `guilds` WHERE `raid_until` IS NOT NULL AND `raid_until` <= UTC_TIMESTAMP();'));
@@ -388,6 +407,8 @@ Future<void> _endRaids(NyxxGateway client) async {
   }
 }
 
+/// Gives a new member the verify role, saves the pending verification
+/// and sends them the link to the verification page.
 Future<void> _startVerification(NyxxGateway client, Guild guild, Member member,
     User user, ProtectionSettings settings) async {
   try {
@@ -418,6 +439,9 @@ Future<void> _startVerification(NyxxGateway client, Guild guild, Member member,
   } catch (_) {}
 }
 
+/// Deletes messages with forbidden links, posts a short notice in the channel that disappears again
+/// and logs it. Depending on the setting, the author is also warned or timed out (at most once per cooldown).
+/// Bots and exempt members are skipped.
 Future<void> _handleMessage(
     NyxxGateway client, Snowflake? guildId, Message message) async {
   final author = message.author;
@@ -481,6 +505,9 @@ Future<void> _handleMessage(
   }
 }
 
+/// Runs the join protection for a new member: kicks during an active raid or if too many members
+/// join at once, kicks accounts younger than the minimum age and starts the verification.
+/// The result says whether the member was removed or still has to verify.
 Future<({bool removed, bool verifying})> protectJoin(
     NyxxGateway client, Guild guild, Member member) async {
   const keep = (removed: false, verifying: false);
@@ -546,6 +573,8 @@ Future<({bool removed, bool verifying})> protectJoin(
   return keep;
 }
 
+/// Listens for new and changed channels, messages and joins, and regularly ends raids
+/// and refreshes the scam list.
 void setupProtectionHandlers(NyxxGateway client) {
   client.onChannelCreate.listen((event) async {
     try {

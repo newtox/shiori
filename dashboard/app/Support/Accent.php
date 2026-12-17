@@ -13,6 +13,11 @@ class Accent
 
     private const DARK_TEXT = '#101113';
 
+    /**
+     * Returns the color palette for the dashboard, based on the user's profile color.
+     *
+     * @return array{accent: string, on: string, fg: string}
+     */
     public static function forUser(?DashboardUser $user): array
     {
         $color = $user ? (string) $user->botSettings()->color : self::DEFAULT;
@@ -20,6 +25,12 @@ class Accent
         return self::palette($color);
     }
 
+    /**
+     * Builds the colors the dashboard uses from one accent color. The on value is the text color
+     * on the accent, fg is the accent lightened until it's readable as text on the dark background.
+     *
+     * @return array{accent: string, on: string, fg: string}
+     */
     public static function palette(string $color): array
     {
         $accent = self::normalize($color);
@@ -31,6 +42,10 @@ class Accent
         ];
     }
 
+    /**
+     * Turns a hex color into lowercase six-digit form (#abc becomes #aabbcc).
+     * Invalid colors fall back to DEFAULT.
+     */
     public static function normalize(string $hex): string
     {
         if (! preg_match(BotUser::COLOR_REGEX, $hex)) {
@@ -46,11 +61,18 @@ class Accent
         return $hex;
     }
 
+    /**
+     * Picks white or dark text for the accent, whichever is readable on it.
+     */
     public static function onAccent(string $hex): string
     {
         return self::contrast($hex, '#ffffff') >= 3 ? '#ffffff' : self::DARK_TEXT;
     }
 
+    /**
+     * Lightens the color step by step until it reaches a contrast of 4.5 on the dashboard background,
+     * so it can be used for text.
+     */
     public static function readable(string $hex): string
     {
         for ($t = 0.0; $t <= 1.0; $t += 0.1) {
@@ -64,6 +86,9 @@ class Accent
         return '#ffffff';
     }
 
+    /**
+     * Calculates the contrast ratio of two colors as defined by WCAG, from 1 to 21.
+     */
     public static function contrast(string $a, string $b): float
     {
         [$hi, $lo] = [max(self::luminance($a), self::luminance($b)), min(self::luminance($a), self::luminance($b))];
@@ -71,6 +96,9 @@ class Accent
         return ($hi + 0.05) / ($lo + 0.05);
     }
 
+    /**
+     * Calculates the relative brightness of a color as defined by WCAG, from 0 to 1.
+     */
     public static function luminance(string $hex): float
     {
         [$r, $g, $b] = array_map(function (int $v) {
@@ -82,6 +110,9 @@ class Accent
         return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
     }
 
+    /**
+     * Mixes two colors. t = 0 gives a, t = 1 gives b.
+     */
     private static function mix(string $a, string $b, float $t): string
     {
         $ca = self::rgb($a);
@@ -93,6 +124,9 @@ class Accent
         ));
     }
 
+    /**
+     * @return array{0: int, 1: int, 2: int}
+     */
     private static function rgb(string $hex): array
     {
         return [hexdec(substr($hex, 1, 2)), hexdec(substr($hex, 3, 2)), hexdec(substr($hex, 5, 2))];

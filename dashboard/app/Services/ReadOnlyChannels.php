@@ -16,6 +16,14 @@ class ReadOnlyChannels
 
     public function __construct(private Discord $discord) {}
 
+    /**
+     * Lists the channels where @everyone may not send messages. The state says what happens with threads:
+     * locked means denied, open means not set (still possible), allowed means explicitly allowed.
+     *
+     * @param  string  $guildId
+     * @param  list<array<string, mixed>>|null  $channels  Already loaded channels, to save a request.
+     * @return list<array{id: string, name: string, category: bool, state: 'locked'|'open'|'allowed'}>
+     */
     public function list(string $guildId, ?array $channels = null): array
     {
         $channels ??= $this->discord->guildChannels($guildId);
@@ -39,6 +47,15 @@ class ReadOnlyChannels
             ->all();
     }
 
+    /**
+     * Also blocks threads in channels where @everyone may not send messages,
+     * unless threads are explicitly allowed there. Returns how many channels were locked and how many failed.
+     *
+     * @param  string  $guildId
+     * @param  string  $reason  Shown in the server's audit log.
+     * @param  list<array<string, mixed>>|null  $channels  Already loaded channels, to save a request.
+     * @return array{locked: int, failed: int}
+     */
     public function lock(string $guildId, string $reason, ?array $channels = null): array
     {
         $locked = 0;
@@ -65,6 +82,13 @@ class ReadOnlyChannels
         return ['locked' => $locked, 'failed' => $failed];
     }
 
+    /**
+     * Returns the channel's permission overwrite for @everyone, or null if it has none.
+     *
+     * @param  array<string, mixed>  $channel
+     * @param  string  $guildId
+     * @return array<string, mixed>|null
+     */
     private function everyone(array $channel, string $guildId): ?array
     {
         foreach ($channel['permission_overwrites'] ?? [] as $overwrite) {
@@ -76,6 +100,11 @@ class ReadOnlyChannels
         return null;
     }
 
+    /**
+     * Returns the thread permissions that are neither allowed nor denied in the overwrite.
+     *
+     * @param  array<string, mixed>  $overwrite
+     */
     private function missing(array $overwrite): int
     {
         return self::THREADS & ~(int) $overwrite['deny'] & ~(int) $overwrite['allow'];

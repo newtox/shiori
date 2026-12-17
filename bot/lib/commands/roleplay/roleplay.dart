@@ -653,6 +653,7 @@ final _actions = <String, _Action>{
       }),
 };
 
+/// Autocomplete choices for the roleplay actions, in the user's language.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> roleplayChoices(
     AutocompleteContext context) async {
   final locale = context.interaction.locale;

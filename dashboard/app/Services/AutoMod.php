@@ -57,6 +57,11 @@ class AutoMod
 
     public function __construct(private readonly Discord $discord) {}
 
+    /**
+     * Splits a word list (one per line or comma-separated) into unique lowercase words.
+     *
+     * @return list<string>
+     */
     public static function words(?string $input): array
     {
         $words = preg_split('/[\r\n,]+/u', (string) $input) ?: [];
@@ -66,6 +71,14 @@ class AutoMod
 
     public const TEMPLATES = ['scam', 'insults', 'staff'];
 
+    /**
+     * Returns the words of a ready-made list in the given language.
+     * Except for insults, the English words are always added as well.
+     *
+     * @param  string  $template  One of TEMPLATES.
+     * @param  string  $locale
+     * @return list<string>
+     */
     public static function template(string $template, string $locale): array
     {
         $words = (array) trans('automod_templates.'.$template, [], $locale);
@@ -76,16 +89,34 @@ class AutoMod
         return array_values(array_unique(array_map('mb_strtolower', $words)));
     }
 
+    /**
+     * Adds words to a stored word list and returns it with one word per line, without duplicates.
+     *
+     * @param  string|null  $current  The list as stored in the database.
+     * @param  list<string>  $words
+     */
     public static function merge(?string $current, array $words): string
     {
         return implode("\n", array_values(array_unique(array_merge(self::words($current), $words))));
     }
 
+    /**
+     * Splits a comma-separated ID list as stored in the database.
+     *
+     * @return list<string>
+     */
     public static function ids(?string $input): array
     {
         return array_values(array_filter(explode(',', (string) $input)));
     }
 
+    /**
+     * Brings the server's AutoMod rules on Discord in line with its settings.
+     * Creates, updates or deletes one rule per setting and removes leftover Shiori rules.
+     * Returns the settings whose rule could not be synced, with the reason: permission, other, taken or keyword_limit.
+     *
+     * @return array<string, string>
+     */
     public function sync(Guild $guild): array
     {
         $failed = [];
@@ -125,6 +156,9 @@ class AutoMod
         return $failed;
     }
 
+    /**
+     * Deletes all of Shiori's AutoMod rules on the server and clears the stored rule IDs.
+     */
     public function removeAll(Guild $guild): void
     {
         $existing = rescue(fn () => $this->discord->autoModRules($guild->id), [], report: false);
@@ -147,6 +181,12 @@ class AutoMod
         Cache::forget($this->cacheKey($guild->id));
     }
 
+    /**
+     * Finds rules of other bots or admins that block a setting, because Discord allows only one rule
+     * of that type per server. Keyword rules are skipped, a server can have several of them.
+     *
+     * @return array<string, array{id: string, name: string}>
+     */
     public function conflicts(Guild $guild): array
     {
         $existing = Cache::remember($this->cacheKey($guild->id), 30, fn () => rescue(fn () => $this->discord->autoModRules($guild->id), [], report: false));
@@ -169,6 +209,13 @@ class AutoMod
         return $conflicts;
     }
 
+    /**
+     * Takes over another bot's or admin's rule for a setting: copies its options into the settings and stores its ID.
+     * Returns false for keyword settings or if the server has no such rule.
+     *
+     * @param  Guild  $guild
+     * @param  string  $key  A key of RULES.
+     */
     public function adopt(Guild $guild, string $key): bool
     {
         if (! isset(self::RULES[$key]) || self::TRIGGERS[$key] === 1) {
@@ -204,6 +251,9 @@ class AutoMod
         return true;
     }
 
+    /**
+     * Returns the TIMEOUTS option closest to the given number of seconds.
+     */
     private function closestTimeout(int $seconds): int
     {
         return collect(self::TIMEOUTS)->sortBy(fn (int $option) => abs($option - $seconds))->first();
@@ -214,6 +264,14 @@ class AutoMod
         return "automod:rules:{$guildId}";
     }
 
+    /**
+     * Returns Shiori's own rules for a setting. Keyword rules are told apart by their name,
+     * because one server can have several of them.
+     *
+     * @param  list<array<string, mixed>>  $existing  The server's rules as Discord returns them.
+     * @param  string  $key  A key of RULES.
+     * @return list<array<string, mixed>>
+     */
     private function own(array $existing, string $key): array
     {
         $botId = (string) config('services.discord.client_id');
@@ -225,6 +283,13 @@ class AutoMod
             && ($trigger !== 1 || in_array($rule['name'] ?? '', $names, true))));
     }
 
+    /**
+     * Returns Shiori keyword rules that no setting uses anymore, so they can be deleted.
+     *
+     * @param  list<array<string, mixed>>  $existing  The server's rules as Discord returns them.
+     * @param  list<string>  $keep  IDs of the rules that are still in use.
+     * @return list<array<string, mixed>>
+     */
     private function leftovers(array $existing, array $keep): array
     {
         $botId = (string) config('services.discord.client_id');
@@ -237,6 +302,18 @@ class AutoMod
             && ! in_array($rule['id'] ?? null, $ours, true)));
     }
 
+    /**
+     * Creates, updates or deletes the Discord rule for one setting and removes duplicates.
+     * Returns the rule ID, or null if the rule was removed.
+     *
+     * @param  string  $guildId
+     * @param  string  $key  A key of RULES.
+     * @param  string|null  $ruleId  The stored rule ID, if any.
+     * @param  array<string, mixed>|null  $rule  The rule from desired(), or null to remove it.
+     * @param  list<array<string, mixed>>  $existing  The server's rules as Discord returns them.
+     *
+     * @throws DomainException taken: another rule of this type exists; keyword_limit: Discord's keyword rule limit is reached
+     */
     private function apply(string $guildId, string $key, ?string $ruleId, ?array $rule, array $existing): ?string
     {
         $ids = array_column($this->own($existing, $key), 'id');
@@ -274,6 +351,14 @@ class AutoMod
         return $this->discord->createAutoModRule($guildId, $rule);
     }
 
+    /**
+     * Builds the rule Discord should have for a setting.
+     * Returns null if the setting is off or has no keywords.
+     *
+     * @param  Guild  $guild
+     * @param  string  $key  A key of RULES.
+     * @return array<string, mixed>|null
+     */
     private function desired(Guild $guild, string $key): ?array
     {
         $metadata = match ($key) {
@@ -315,6 +400,14 @@ class AutoMod
         ];
     }
 
+    /**
+     * Builds what a rule does when it triggers: block the message (or the member, for profile rules),
+     * report it to the mod log if one is set and time the member out if the setting asks for it.
+     *
+     * @param  Guild  $guild
+     * @param  string  $key  A key of RULES.
+     * @return list<array<string, mixed>>
+     */
     private function actions(Guild $guild, string $key): array
     {
         if ($key === 'profile') {

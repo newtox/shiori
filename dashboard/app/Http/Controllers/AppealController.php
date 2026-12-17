@@ -55,6 +55,12 @@ class AppealController extends Controller
         return view('appeal', [...$state, 'status' => 'sent']);
     }
 
+    /**
+     * Works out what the appeal page shows: disabled, not_banned, pending (an appeal is waiting),
+     * rejected (the user has to wait before trying again) or form.
+     *
+     * @return array<string, mixed>
+     */
     private function state(Request $request, string $guild): array
     {
         $settings = Guild::query()->find($guild);
@@ -92,6 +98,10 @@ class AppealController extends Controller
         return [...$state, 'status' => 'form', 'banReason' => $this->banReason($guild, $userId, $ban['reason'] ?? null)];
     }
 
+    /**
+     * Returns the reason of the user's ban to show on the appeal form: the reason from Shiori's
+     * mod log, otherwise the one from Discord without the moderator prefix. Null if there is none.
+     */
     private function banReason(string $guild, string $userId, ?string $discordReason): ?string
     {
         $caseReason = ModCase::query()->forGuild($guild)
@@ -105,6 +115,9 @@ class AppealController extends Controller
         return $reason === '' || $reason === '-' ? null : $reason;
     }
 
+    /**
+     * Tells the team about a new appeal in the mod log channel, or the ticket log channel if there is none.
+     */
     private function notifyTeam(Guild $settings, UnbanAppeal $appeal): void
     {
         $channel = $settings->modlog_channel ?: $settings->ticket_log_channel;

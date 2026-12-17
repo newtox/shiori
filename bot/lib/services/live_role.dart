@@ -4,6 +4,7 @@ import 'package:shiori/utils/database.dart';
 
 final Map<Snowflake, (LiveRoleSettings?, DateTime)> _settingsCache = {};
 
+/// Loads the server's live role settings and caches them for a while. Null if the live role is off.
 Future<LiveRoleSettings?> _settings(Snowflake guildId) async {
   final cached = _settingsCache[guildId];
   if (cached != null &&
@@ -30,6 +31,8 @@ Future<LiveRoleSettings?> _settings(Snowflake guildId) async {
   }
 }
 
+/// Gives members the live role while they stream and takes it away afterwards.
+/// If the server set a required role, only members with that role get it.
 void setupLiveRoleHandler(NyxxGateway client) {
   client.onPresenceUpdate.listen((event) async {
     final guildId = event.guildId;

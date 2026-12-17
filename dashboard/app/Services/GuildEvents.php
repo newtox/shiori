@@ -67,6 +67,17 @@ class GuildEvents
         private readonly GuildMembers $members,
     ) {}
 
+    /**
+     * Creates an event on Discord: a role, a private category with an info channel, a chat and
+     * one to MAX_VOICE voice channels, then gives the creator the role. If one step fails,
+     * everything created so far is deleted again.
+     *
+     * @param  string  $guildId
+     * @param  string  $name
+     * @param  string  $creatorId
+     * @param  string|null  $teamRoleId  A role that may moderate the event, like the creator.
+     * @param  int  $voiceCount
+     */
     public function create(string $guildId, string $name, string $creatorId, ?string $teamRoleId, int $voiceCount = 1): GuildEvent
     {
         $reason = 'Shiori event: '.$name;
@@ -126,6 +137,9 @@ class GuildEvents
         return $event;
     }
 
+    /**
+     * Ends an event: deletes its role and channels on Discord and removes it with its invites.
+     */
     public function end(GuildEvent $event): void
     {
         $this->deleteParts(
@@ -138,6 +152,11 @@ class GuildEvents
         $event->delete();
     }
 
+    /**
+     * Returns the members who have the event role, sorted by name.
+     *
+     * @return list<array{id: string, name: string, username: string, avatar: string}>
+     */
     public function participants(GuildEvent $event): array
     {
         if (! $event->role_id) {
@@ -152,6 +171,14 @@ class GuildEvents
             ->all();
     }
 
+    /**
+     * Returns the invited members who haven't joined yet, grouped by pending and declined.
+     * Members who left the server are skipped.
+     *
+     * @param  GuildEvent  $event
+     * @param  list<string>  $participantIds  Members who already joined.
+     * @return array{pending: list<array{id: string, name: string, username: string, avatar: string}>, declined: list<array{id: string, name: string, username: string, avatar: string}>}
+     */
     public function invitations(GuildEvent $event, array $participantIds): array
     {
         $members = collect($this->discord->guildMembers($event->guild))->keyBy(fn ($member) => (string) $member['user']['id']);
@@ -166,6 +193,18 @@ class GuildEvents
         return $grouped;
     }
 
+    /**
+     * Searches the server's members for the invite form and adds their event status:
+     * joined, pending, declined or null.
+     *
+     * @param  string  $guildId
+     * @param  string  $query
+     * @param  list<string>  $exclude  IDs of members to leave out.
+     * @param  string|null  $roleId  The event role, to mark members who joined.
+     * @param  array<string, string>  $statuses  Invite status by user ID.
+     * @param  int  $limit
+     * @return list<array{id: string, name: string, username: string, avatar: string, roles: list<string>, status: ?string}>
+     */
     public function searchMembers(string $guildId, string $query, array $exclude = [], ?string $roleId = null, array $statuses = [], int $limit = 8): array
     {
         return array_map(fn ($member) => [
@@ -179,6 +218,14 @@ class GuildEvents
         return $this->members->member($guildId, $userId);
     }
 
+    /**
+     * Returns the IDs of the given users plus every member (no bots) who has one of the roles.
+     *
+     * @param  string  $guildId
+     * @param  list<string>  $userIds
+     * @param  list<string>  $roleIds
+     * @return list<string>
+     */
     public function inviteTargets(string $guildId, array $userIds, array $roleIds): array
     {
         $targets = array_fill_keys(array_map('strval', $userIds), true);
@@ -193,6 +240,17 @@ class GuildEvents
         return array_keys($targets);
     }
 
+    /**
+     * Sends the invite as a direct message with join and leave buttons and saves it as pending.
+     * Returns how many invites were sent. Members who don't accept direct messages are skipped.
+     *
+     * @param  GuildEvent  $event
+     * @param  list<string>  $userIds
+     * @param  string|null  $message  Own invite text. Without it, a default text is used.
+     * @param  string  $inviterId
+     * @param  string  $inviterName
+     * @param  string  $guildName
+     */
     public function invite(GuildEvent $event, array $userIds, ?string $message, string $inviterId, string $inviterName, string $guildName): int
     {
         $payload = $this->invitePayload($event, $message, $inviterName, $guildName);
@@ -213,6 +271,11 @@ class GuildEvents
         return $sent;
     }
 
+    /**
+     * Builds the invite message. The button IDs carry the event ID, so the bot knows which event a click is for.
+     *
+     * @return array<string, mixed>
+     */
     public function invitePayload(GuildEvent $event, ?string $message, string $inviterName, string $guildName): array
     {
         $message = trim((string) $message);
@@ -237,6 +300,12 @@ class GuildEvents
         ];
     }
 
+    /**
+     * Permissions for the event channels: hidden from everyone, open to the event role, the creator and
+     * the team role. In read-only mode (the info channel) the event role may only read and react.
+     *
+     * @return list<array<string, string|int>>
+     */
     private function overwrites(string $guildId, string $botId, string $roleId, string $creatorId, ?string $teamRoleId, bool $readOnly = false): array
     {
         $overwrites = [
@@ -257,6 +326,14 @@ class GuildEvents
         return $overwrites;
     }
 
+    /**
+     * Deletes the given channels and the role. Parts that are already gone are skipped.
+     *
+     * @param  string  $guildId
+     * @param  string|null  $roleId
+     * @param  list<string|null>  $channels
+     * @param  string  $reason
+     */
     private function deleteParts(string $guildId, ?string $roleId, array $channels, string $reason): void
     {
         foreach (array_filter($channels) as $channelId) {
@@ -267,6 +344,13 @@ class GuildEvents
         }
     }
 
+    /**
+     * Translates an events text into the server's language.
+     *
+     * @param  string  $guildId
+     * @param  string  $key
+     * @param  array<string, string>  $replace
+     */
     private function text(string $guildId, string $key, array $replace = []): string
     {
         $locale = Guild::forDiscordId($guildId)->messageLocale();

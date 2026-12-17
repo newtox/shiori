@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\Cache;
 
 class BotStats
 {
+    /**
+     * Counts servers, users with XP, tags and starboard posts for the home page.
+     * The counts are cached for ten minutes. A count is null if it couldn't be loaded.
+     *
+     * @return array{servers: ?int, users: ?int, tags: ?int, starboard: ?int}
+     */
     public static function summary(Discord $discord): array
     {
         return Cache::remember('home:stats', 600, fn () => [

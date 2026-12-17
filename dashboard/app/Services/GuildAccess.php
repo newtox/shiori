@@ -29,6 +29,12 @@ class GuildAccess
         private readonly DiscordTokens $tokens,
     ) {}
 
+    /**
+     * Loads the user's Discord servers with what they may do there. Blacklisted servers are left out,
+     * manageable ones come first. The list from Discord is cached for five minutes, fresh skips the cache.
+     *
+     * @return list<array{id: string, name: string, icon: ?string, icon_url: ?string, owner: bool, manage: bool, moderate: bool, appeals: bool, actions: list<string>, has_bot: bool}>
+     */
     public function guilds(DashboardUser $user, bool $fresh = false): array
     {
         $cacheKey = "discord:user:{$user->id}:guilds";
@@ -75,6 +81,11 @@ class GuildAccess
             ->all();
     }
 
+    /**
+     * Returns the servers the user can manage, whether the bot is on them or not.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function manageableGuilds(DashboardUser $user, bool $fresh = false): array
     {
         return collect($this->guilds($user, $fresh))
@@ -84,11 +95,21 @@ class GuildAccess
             ->all();
     }
 
+    /**
+     * Returns the servers the bot is on, the ones that can be opened in the dashboard.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function dashboardGuilds(DashboardUser $user, bool $fresh = false): array
     {
         return collect($this->guilds($user, $fresh))->where('has_bot', true)->values()->all();
     }
 
+    /**
+     * Returns the server if the bot is on it and the user can manage it, otherwise null.
+     *
+     * @return array<string, mixed>|null
+     */
     public function find(DashboardUser $user, string $guildId): ?array
     {
         $guild = $this->findMember($user, $guildId);
@@ -96,6 +117,14 @@ class GuildAccess
         return $guild !== null && $guild['manage'] ? $guild : null;
     }
 
+    /**
+     * Returns the server if the bot is on it and the user has the ability, otherwise null.
+     *
+     * @param  DashboardUser  $user
+     * @param  string  $guildId
+     * @param  string  $ability  manage, moderate or appeals.
+     * @return array<string, mixed>|null
+     */
     public function findWith(DashboardUser $user, string $guildId, string $ability): ?array
     {
         $guild = $this->findMember($user, $guildId);
@@ -103,11 +132,24 @@ class GuildAccess
         return $guild !== null && $guild[$ability] ? $guild : null;
     }
 
+    /**
+     * Returns the server if the bot is on it and the user is a member, otherwise null.
+     *
+     * @return array<string, mixed>|null
+     */
     public function findMember(DashboardUser $user, string $guildId): ?array
     {
         return collect($this->dashboardGuilds($user))->firstWhere('id', $guildId);
     }
 
+    /**
+     * Finds the ticket types the user may handle because one of their roles is set on the type.
+     * Returns null if the user can manage the server, because then they may handle all of them.
+     *
+     * @param  DashboardUser  $user
+     * @param  array<string, mixed>  $guild  A server from guilds().
+     * @return list<int>|null
+     */
     public function ticketTypeIds(DashboardUser $user, array $guild): ?array
     {
         if ($guild['manage']) {
@@ -131,6 +173,12 @@ class GuildAccess
             ->all();
     }
 
+    /**
+     * Checks whether the user may handle at least one ticket type on the server.
+     *
+     * @param  DashboardUser  $user
+     * @param  array<string, mixed>  $guild  A server from guilds().
+     */
     public function canSeeTickets(DashboardUser $user, array $guild): bool
     {
         $ids = $this->ticketTypeIds($user, $guild);
@@ -138,26 +186,54 @@ class GuildAccess
         return $ids === null || $ids !== [];
     }
 
+    /**
+     * Checks for the Manage Server permission. Owners and admins always pass.
+     *
+     * @param  array<string, mixed>  $guild  A server as Discord returns it for the user.
+     */
     public static function canManageByPermissions(array $guild): bool
     {
         return self::allows($guild, Discord::PERMISSION_MANAGE_GUILD);
     }
 
+    /**
+     * Checks whether the user may moderate: manage the server, or kick, ban, time out or view the audit log.
+     *
+     * @param  array<string, mixed>  $guild  A server as Discord returns it for the user.
+     */
     public static function canModerateByPermissions(array $guild): bool
     {
         return self::canManageByPermissions($guild) || self::allows($guild, self::MODERATION_PERMISSIONS, any: true);
     }
 
+    /**
+     * Checks whether the user may handle unban appeals: manage the server or ban members.
+     *
+     * @param  array<string, mixed>  $guild  A server as Discord returns it for the user.
+     */
     public static function canHandleAppealsByPermissions(array $guild): bool
     {
         return self::canManageByPermissions($guild) || self::allows($guild, Discord::PERMISSION_BAN_MEMBERS);
     }
 
+    /**
+     * Returns the moderation actions the user's permissions allow, e.g. warn or ban.
+     *
+     * @param  array<string, mixed>  $guild  A server as Discord returns it for the user.
+     * @return list<string>
+     */
     public static function actionsByPermissions(array $guild): array
     {
         return array_keys(array_filter(self::ACTION_PERMISSIONS, fn (int $bit) => self::allows($guild, $bit)));
     }
 
+    /**
+     * Checks permission bits. Owners and admins always pass.
+     *
+     * @param  array<string, mixed>  $guild  A server as Discord returns it for the user.
+     * @param  int  $bits
+     * @param  bool  $any  Pass if one of the bits is set instead of all of them.
+     */
     private static function allows(array $guild, int $bits, bool $any = false): bool
     {
         if ($guild['owner'] ?? false) {
@@ -173,6 +249,11 @@ class GuildAccess
         return $any ? ($permissions & $bits) !== 0 : ($permissions & $bits) === $bits;
     }
 
+    /**
+     * Returns the user's role IDs on the server, cached for five minutes. Empty if they can't be loaded.
+     *
+     * @return list<string>
+     */
     private function memberRoleIds(DashboardUser $user, string $guildId): array
     {
         return Cache::remember("discord:guild:{$guildId}:member:{$user->id}:roles", 300, function () use ($user, $guildId) {

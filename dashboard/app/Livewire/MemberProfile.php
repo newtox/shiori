@@ -112,6 +112,11 @@ class MemberProfile extends Component
             ->update(['active' => false]);
     }
 
+    /**
+     * Returns the moderation actions the user may use on this server, e.g. warn or ban.
+     *
+     * @return list<string>
+     */
     private function allowedActions(): array
     {
         return app(GuildAccess::class)->findMember(Auth::user(), $this->guildId)['actions'] ?? [];

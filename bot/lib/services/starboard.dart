@@ -24,6 +24,7 @@ final Map<Snowflake, Timer> _pending = {};
 
 final Map<Snowflake, Future<void>> _running = {};
 
+/// Reads the stored starboard emojis, separated by spaces. Falls back to the default emoji if none are set.
 List<StarboardEmoji> _parseEmojis(String? stored) {
   final codes = (stored ?? '')
       .split(RegExp(r'\s+'))
@@ -44,6 +45,7 @@ List<StarboardEmoji> _parseEmojis(String? stored) {
   ];
 }
 
+/// Loads the server's starboard settings and caches them for a while. Null if the starboard is off.
 Future<StarboardSettings?> _settings(Snowflake guildId) async {
   final cached = _settingsCache[guildId];
   if (cached != null &&
@@ -71,6 +73,7 @@ Future<StarboardSettings?> _settings(Snowflake guildId) async {
   return settings;
 }
 
+/// Removes the emoji variation selector, so ⭐ and ⭐️ count as the same emoji.
 String _plain(String name) => name.replaceAll('️', '');
 
 bool _matchesEmoji(PartialEmoji emoji, StarboardEmoji wanted) {
@@ -84,6 +87,7 @@ bool _matches(PartialEmoji emoji, StarboardSettings settings) =>
 String _authorName(MessageAuthor author) =>
     author is User ? (author.globalName ?? author.username) : author.username;
 
+/// The first image of the message: an image attachment, otherwise an embed image or thumbnail.
 String? _imageUrl(Message message) {
   for (final attachment in message.attachments) {
     if (attachment.contentType?.startsWith('image/') ?? false) {
@@ -97,6 +101,8 @@ String? _imageUrl(Message message) {
   return null;
 }
 
+/// The text to show on the starboard: the message content, or the embed texts if it has none.
+/// Cut off if it's too long for an embed.
 String? _text(Message message) {
   final parts = [
     if (message.content.isNotEmpty) message.content,
@@ -117,6 +123,8 @@ String? _text(Message message) {
 String _jumpUrl(Snowflake guildId, Snowflake channelId, Snowflake messageId) =>
     'https://discord.com/channels/$guildId/$channelId/$messageId';
 
+/// Counts the users who reacted with one of the starboard emojis. Each user counts once,
+/// bots and the author don't count. Reactions beyond the first 100 per emoji are counted as they are.
 Future<int> _countStars(Message message, StarboardSettings settings) async {
   final voters = <Snowflake>{};
   var unseen = 0;
@@ -141,6 +149,7 @@ Future<int> _countStars(Message message, StarboardSettings settings) async {
   return voters.length + unseen;
 }
 
+/// The starboard channel and message of an already posted message, or null if it isn't posted.
 Future<(Snowflake, Snowflake)?> _existingPost(Snowflake messageId) async {
   return withConnection((connection) async {
     final rows = await connection.query(
@@ -154,12 +163,14 @@ Future<(Snowflake, Snowflake)?> _existingPost(Snowflake messageId) async {
   });
 }
 
+/// Removes a message from the starboard posts in the database.
 Future<void> _forget(Snowflake messageId) async {
   await withConnection((connection) => connection.query(
       'DELETE FROM `starboard_posts` WHERE `message_id` = ?;',
       [messageId.toString()]));
 }
 
+/// Deletes the starboard post of a message and forgets it.
 Future<void> _removePost(NyxxGateway client, Snowflake messageId) async {
   final existing = await _existingPost(messageId);
   if (existing != null) {
@@ -173,6 +184,7 @@ Future<void> _removePost(NyxxGateway client, Snowflake messageId) async {
   await _forget(messageId);
 }
 
+/// Builds the starboard post: author, text, image, star count and a button to jump to the message.
 Future<MessageBuilder> _postMessage(Snowflake guildId, Message message,
     StarboardSettings settings, int stars) async {
   final author = message.author;
@@ -204,6 +216,7 @@ Future<MessageBuilder> _postMessage(Snowflake guildId, Message message,
   );
 }
 
+/// Saves or updates the starboard post of a message with its star count.
 Future<void> _savePost(Snowflake guildId, Message message, int stars,
     Snowflake starboardChannelId, Snowflake starboardMessageId) async {
   final author = message.author;
@@ -229,6 +242,9 @@ Future<void> _savePost(Snowflake guildId, Message message, int stars,
       ));
 }
 
+/// Brings the starboard post of a message up to date: posts it once it has enough stars,
+/// edits the star count, or removes it if it falls below the threshold. Messages from the starboard
+/// channel itself are skipped, messages from NSFW channels only go to an NSFW starboard.
 Future<void> _update(NyxxGateway client, Snowflake guildId, Snowflake channelId,
     Snowflake messageId) async {
   final settings = await _settings(guildId);
@@ -284,6 +300,8 @@ Future<void> _update(NyxxGateway client, Snowflake guildId, Snowflake channelId,
   await _savePost(guildId, message, stars, settings.channelId, sent.id);
 }
 
+/// Runs the update for a message after the previous one finished, so fast reactions on the
+/// same message don't create two posts.
 void _schedule(NyxxGateway client, Snowflake guildId, Snowflake channelId,
     Snowflake messageId) {
   _pending[messageId]?.cancel();
@@ -304,6 +322,7 @@ void _schedule(NyxxGateway client, Snowflake guildId, Snowflake channelId,
   });
 }
 
+/// Updates the starboard after a reaction was added or removed, if it was a starboard emoji.
 Future<void> _handleReaction(NyxxGateway client, Snowflake? guildId,
     Snowflake channelId, Snowflake messageId, PartialEmoji? emoji) async {
   if (guildId == null) return;
@@ -317,6 +336,8 @@ Future<void> _handleReaction(NyxxGateway client, Snowflake? guildId,
   }
 }
 
+/// Removes the starboard post when the original message is deleted,
+/// or forgets the post when it is deleted in the starboard channel.
 Future<void> _handleDelete(NyxxGateway client, Snowflake? guildId,
     Snowflake channelId, List<Snowflake> messageIds) async {
   if (guildId == null) return;
@@ -341,6 +362,7 @@ Future<void> _handleDelete(NyxxGateway client, Snowflake? guildId,
   }
 }
 
+/// Listens for reactions and deleted messages.
 void setupStarboardHandlers(NyxxGateway client) {
   client.onMessageReactionAdd.listen((event) => _handleReaction(
       client, event.guildId, event.channelId, event.messageId, event.emoji));

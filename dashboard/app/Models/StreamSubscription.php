@@ -26,6 +26,12 @@ class StreamSubscription extends Model
         return ['notify_videos' => 'boolean', 'notify_live' => 'boolean'];
     }
 
+    /**
+     * Returns the IDs of the subscriptions that keep working without Server Premium: the oldest ones,
+     * up to the free limit.
+     *
+     * @return list<int>
+     */
     public static function freeIds(string $guildId): array
     {
         return static::query()->where('guild', $guildId)->orderBy('id')
@@ -42,6 +48,10 @@ class StreamSubscription extends Model
         return $this->hasMany(StreamAnnouncement::class);
     }
 
+    /**
+     * Checks a stream against the Premium filters: the game must be one of the listed games
+     * and the title must contain the keyword. Empty filters let everything through.
+     */
     public function matches(?string $game, ?string $title): bool
     {
         $games = array_filter(array_map(fn ($g) => mb_strtolower(trim($g)), explode(',', (string) $this->filter_games)));

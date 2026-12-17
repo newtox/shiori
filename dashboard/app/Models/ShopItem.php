@@ -44,6 +44,9 @@ class ShopItem extends Model
         ];
     }
 
+    /**
+     * Returns the absolute path of an item file in the backgrounds folder, or null if it doesn't exist.
+     */
     public static function pathFor(string $file): ?string
     {
         $file = basename($file);
@@ -62,16 +65,25 @@ class ShopItem extends Model
         return route('backgrounds.show', ['background' => $this->id, 'v' => $this->updated_at?->timestamp]);
     }
 
+    /**
+     * Returns the bot_users column that stores which item of this type is equipped.
+     */
     public function column(): string
     {
         return self::COLUMNS[$this->type] ?? self::COLUMNS[self::BACKGROUND];
     }
 
+    /**
+     * Checks whether the item costs nothing, neither credits nor money.
+     */
     public function isFree(): bool
     {
         return $this->price === 0 && ! $this->forMoney();
     }
 
+    /**
+     * Checks whether the item is sold in the Discord store for real money instead of credits.
+     */
     public function forMoney(): bool
     {
         return $this->sku_id !== null && $this->sku_id !== '';

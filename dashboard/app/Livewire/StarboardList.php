@@ -80,6 +80,12 @@ class StarboardList extends Component
         ]);
     }
 
+    /**
+     * Gets fresh links for starboard images whose Discord link expired or expires within an hour, and saves them.
+     *
+     * @param  Collection<int, StarboardPost>  $posts
+     * @param  Discord  $discord
+     */
     private function refreshExpiredImages(Collection $posts, Discord $discord): void
     {
         $expired = $posts->filter(fn (StarboardPost $post) => self::expired($post->image_url));
@@ -96,6 +102,9 @@ class StarboardList extends Component
         }
     }
 
+    /**
+     * Checks whether a Discord attachment link expires within the next hour. Other links never expire.
+     */
     private static function expired(?string $url): bool
     {
         if ($url === null || ! preg_match('#^https://(cdn|media)\.discordapp\.(com|net)/attachments/#', $url)) {

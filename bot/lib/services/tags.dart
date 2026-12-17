@@ -17,6 +17,7 @@ final _invitePattern = RegExp(
 
 final _massMentionPattern = RegExp(r'@(everyone|here)|<@[!&]?\d+>|&mention');
 
+/// Autocomplete choices for tag names, most used first. With [ownOnly] only the user's own tags.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> _autocomplete(
   AutocompleteContext context, {
   required bool ownOnly,
@@ -43,6 +44,7 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> _autocomplete(
   }
 }
 
+/// The server's own tag names that match the query, most used first.
 Future<List<String>> _serverTagNames(Snowflake guild, String query) =>
     withConnection((connection) async {
       final results = await connection.query(
@@ -52,6 +54,7 @@ Future<List<String>> _serverTagNames(Snowflake guild, String query) =>
       return results.map((row) => row['name'] as String).toList();
     });
 
+/// Loads a server tag by name, or null if the server has none with that name.
 Future<ServerTag?> findServerTag(Snowflake guild, String name) =>
     withConnection((connection) async {
       final results = await connection.query(
@@ -68,6 +71,7 @@ Future<void> countServerTagUse(ServerTag tag) => withConnection(
       ),
     );
 
+/// Loads a global tag by name, or null if there is none.
 Future<Tag?> findTag(String name) => withConnection((connection) async {
       final results = await connection.query(
         'SELECT * FROM `tags` WHERE `name` = ? LIMIT 1;',
@@ -84,6 +88,7 @@ Future<int> countTags(Snowflake owner) => withConnection((connection) async {
       return results.first['count'] as int;
     });
 
+/// How many tags the user may own: the free limit plus the bought slots, capped at the maximum.
 Future<int> tagLimit(Snowflake owner) => withConnection((connection) async {
       final results = await connection.query(
         'SELECT `tag_slots` FROM `users` WHERE `id` = ? LIMIT 1;',
@@ -94,6 +99,7 @@ Future<int> tagLimit(Snowflake owner) => withConnection((connection) async {
       return min(maxTagLimit, freeTagLimit + slots * tagSlotSize);
     });
 
+/// Buys one more batch of tag slots with credits. Returns null on success, otherwise a translation key.
 Future<String?> buyTagSlots(Snowflake owner) =>
     withConnection((connection) async {
       final userId = owner.toString();
@@ -122,6 +128,8 @@ Future<String?> buyTagSlots(Snowflake owner) =>
       return null;
     });
 
+/// Whether a global tag may be used on the server: tags must be on and the tag not blocked there.
+/// Outside of servers every tag is allowed.
 Future<bool> isTagAllowedInGuild(Tag tag, Snowflake? guild) async {
   if (guild == null) return true;
   return withConnection((connection) async {
@@ -140,6 +148,8 @@ Future<bool> isTagAllowedInGuild(Tag tag, Snowflake? guild) async {
   });
 }
 
+/// Checks the content of a tag. Returns the translation key of the first problem
+/// (empty, server invite or mass mention), or null if the content is fine.
 String? tagContentProblem(String content) {
   if (content.trim().isEmpty) return 'tag_content_empty';
   if (_invitePattern.hasMatch(content)) return 'tag_content_invite';
@@ -150,6 +160,8 @@ String? tagContentProblem(String content) {
 bool isTagOwnerOrBotOwner(Tag tag, User user) =>
     tag.owner == user.id || user.id == ownerId;
 
+/// Fills in the placeholders of a tag: &user, &mention, &server and &membercount.
+/// The server is only loaded if the content needs it.
 Future<String> fillTagPlaceholders(String content, ChatContext context) async {
   var result = content
       .replaceAll('&mention',
@@ -183,6 +195,7 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> ownTags(
 ) =>
     _autocomplete(context, ownOnly: true);
 
+/// Autocomplete choices for /tag show: the server's own tags first, then global tags.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> shownTags(
   AutocompleteContext context,
 ) async {

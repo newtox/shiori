@@ -120,6 +120,9 @@ class TicketTypes extends Component
         ]);
     }
 
+    /**
+     * Updates the posted ticket panel after the ticket types changed and shows how it went.
+     */
     private function refreshPanel(): void
     {
         $row = Guild::query()->find($this->guildId);

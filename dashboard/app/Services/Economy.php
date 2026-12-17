@@ -6,7 +6,9 @@ use App\Models\BotUser;
 use App\Models\CreditTransaction;
 use App\Models\Entitlement;
 use App\Models\ShopItem;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -14,6 +16,16 @@ class Economy
 {
     private const DAY = 86400;
 
+    /**
+     * Adds credits to a user and logs the transaction.
+     * Returns false if a transaction with this reference was already booked,
+     * so a webhook that arrives twice doesn't pay out twice.
+     *
+     * @param  string  $userId
+     * @param  int  $amount
+     * @param  string  $reason  Shown in the credit history, e.g. vote.
+     * @param  string|null  $reference  Unique ID of the payout, e.g. topgg:<user>:<half day>.
+     */
     public function addCredits(string $userId, int $amount, string $reason, ?string $reference = null): bool
     {
         try {
@@ -36,6 +48,11 @@ class Economy
         return true;
     }
 
+    /**
+     * Buys a shop item with credits and equips it right away unless equip is false.
+     *
+     * @throws RuntimeException with a translation key if the item can't be bought (not available, sold for money, already owned, not enough credits)
+     */
     public function buy(string $userId, ShopItem $item, bool $equip = true): void
     {
         if (! $item->active) {
@@ -77,6 +94,12 @@ class Economy
         });
     }
 
+    /**
+     * Equips an item the user owns. Items bought in the Discord store are synced first.
+     * Free items are added to the user's items when they are equipped.
+     *
+     * @throws RuntimeException shop.not_owned
+     */
     public function equip(string $userId, ShopItem $item): void
     {
         $this->syncPurchases($userId);
@@ -94,6 +117,12 @@ class Economy
         }
     }
 
+    /**
+     * Takes off the equipped item of a type, e.g. the background.
+     *
+     * @param  string  $userId
+     * @param  string  $type  A key of ShopItem::COLUMNS.
+     */
     public function unequip(string $userId, string $type): void
     {
         $user = BotUser::forDiscordId($userId);
@@ -101,6 +130,10 @@ class Economy
         $user->save();
     }
 
+    /**
+     * Changes a user's credits as an admin and logs it. Taking away never goes below zero.
+     * Returns the new balance.
+     */
     public function adjustCredits(string $userId, int $amount): int
     {
         return DB::transaction(function () use ($userId, $amount) {
@@ -122,6 +155,13 @@ class Economy
         });
     }
 
+    /**
+     * Gives the user their daily credits if the last claim is at least a day ago.
+     * The reward grows with the streak of days in a row, up to ten days. The claim is logged as a credit transaction.
+     * If it is too early, wait is the number of seconds until the next claim is possible.
+     *
+     * @return array{claimed: false, wait: int}|array{claimed: true, amount: int, streak: int}
+     */
     public function claimDaily(string $userId): array
     {
         return DB::transaction(function () use ($userId) {
@@ -145,6 +185,14 @@ class Economy
         });
     }
 
+    /**
+     * Collects what the credits page shows: balance, streak, the time of the next daily reward and
+     * the latest transactions. The next_daily value is null when the reward can be claimed right now.
+     *
+     * @param  string  $userId
+     * @param  int  $history  How many transactions to load.
+     * @return array{credits: int, streak: int, next_daily: Carbon|null, history: Collection<int, CreditTransaction>}
+     */
     public function creditsOverview(string $userId, int $history = 15): array
     {
         $user = BotUser::query()->find($userId);
@@ -158,6 +206,12 @@ class Economy
         ];
     }
 
+    /**
+     * Sends credits from one user to another and logs it for both. Returns the sender's new balance.
+     * Both users are locked in a fixed order, so two transfers between the same users can't deadlock.
+     *
+     * @throws RuntimeException credits.amount_invalid, credits.pay_self or shop.not_enough
+     */
     public function transferCredits(string $fromId, string $toId, int $amount): int
     {
         if ($amount < 1) {
@@ -186,6 +240,9 @@ class Economy
         });
     }
 
+    /**
+     * Loads the user and locks the row until the transaction ends. Creates the user if needed.
+     */
     private function lockedUser(string $userId): BotUser
     {
         $user = BotUser::forDiscordId($userId);
@@ -196,6 +253,9 @@ class Economy
         return BotUser::query()->whereKey($userId)->lockForUpdate()->first();
     }
 
+    /**
+     * Gives a user an item for free. Returns false if they already have it.
+     */
     public function giveItem(string $userId, ShopItem $item): bool
     {
         $user = BotUser::forDiscordId($userId);
@@ -210,6 +270,9 @@ class Economy
         return true;
     }
 
+    /**
+     * Takes an item away and unequips it if it was equipped. Returns false if the user didn't have it.
+     */
     public function takeItem(string $userId, ShopItem $item): bool
     {
         $user = BotUser::query()->find($userId);
@@ -225,6 +288,9 @@ class Economy
         return $removed;
     }
 
+    /**
+     * Adds the items the user bought in the Discord store and still has access to.
+     */
     public function syncPurchases(string $userId): void
     {
         $skus = Entitlement::query()->active()->where('user_id', $userId)->pluck('sku_id')->map(fn ($sku) => (string) $sku)->all();
@@ -244,6 +310,9 @@ class Economy
         $user->items()->syncWithoutDetaching($items->mapWithKeys(fn ($id) => [$id => ['created_at' => now()]])->all());
     }
 
+    /**
+     * Returns how many tags the user may own: the free limit plus the bought slots, capped at the maximum.
+     */
     public function tagLimit(string $userId): int
     {
         $user = BotUser::query()->find($userId);
@@ -254,6 +323,11 @@ class Economy
         );
     }
 
+    /**
+     * Buys one more batch of tag slots with credits.
+     *
+     * @throws RuntimeException tags.slots_max or shop.not_enough
+     */
     public function buyTagSlots(string $userId): void
     {
         $price = (int) config('shiori.tags.slot_price');

@@ -79,6 +79,9 @@ class AdminBackgrounds extends Component
         $this->dispatch('saved');
     }
 
+    /**
+     * Checks whether an image file has more than one frame. False if Imagick isn't installed.
+     */
     private function isAnimated(?string $path): bool
     {
         if ($path === null || ! class_exists(Imagick::class)) {
@@ -96,6 +99,12 @@ class AdminBackgrounds extends Component
         }
     }
 
+    /**
+     * Saves a row of the shop item table as soon as one of its fields changes.
+     *
+     * @param  mixed  $value
+     * @param  string  $key  The changed field, e.g. 12.price.
+     */
     public function updatedRows(mixed $value, string $key): void
     {
         $this->authorizeOwner();

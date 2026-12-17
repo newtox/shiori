@@ -8,6 +8,16 @@ class GuildMembers
 {
     public function __construct(private readonly Discord $discord) {}
 
+    /**
+     * Searches the server's members (no bots) by nickname, display name and username.
+     * Tolerates small typos and abbreviations. Needs at least two letters, best matches come first.
+     *
+     * @param  string  $guildId
+     * @param  string  $query
+     * @param  list<string>  $exclude  IDs of members to leave out.
+     * @param  int  $limit
+     * @return list<array{id: string, name: string, username: string, avatar: string, roles: list<string>}>
+     */
     public function search(string $guildId, string $query, array $exclude = [], int $limit = 8): array
     {
         $needle = self::normalize($query);
@@ -32,6 +42,11 @@ class GuildMembers
             ->all();
     }
 
+    /**
+     * Returns one member (no bots) with their roles, or null if they aren't on the server.
+     *
+     * @return array{id: string, name: string, username: string, avatar: string, roles: list<string>}|null
+     */
     public function member(string $guildId, string $userId): ?array
     {
         $member = collect($this->discord->guildMembers($guildId))
@@ -40,6 +55,14 @@ class GuildMembers
         return $member ? [...self::card($guildId, $member), 'roles' => $member['roles'] ?? []] : null;
     }
 
+    /**
+     * Builds what the dashboard shows of a member: ID, name and avatar.
+     * Uses the server avatar if there is one, otherwise the user's avatar or Discord's default avatar.
+     *
+     * @param  string|null  $guildId  Without it, server avatars are ignored.
+     * @param  array<string, mixed>  $member  As Discord returns it, at least with a user key.
+     * @return array{id: string, name: string, username: string, avatar: string}
+     */
     public static function card(?string $guildId, array $member): array
     {
         $user = $member['user'];
@@ -56,21 +79,41 @@ class GuildMembers
         ];
     }
 
+    /**
+     * Same as card(), for a plain Discord user that isn't a server member.
+     *
+     * @param  array<string, mixed>  $user
+     * @return array{id: string, name: string, username: string, avatar: string}
+     */
     public static function userCard(array $user): array
     {
         return self::card(null, ['user' => $user]);
     }
 
+    /**
+     * Returns the name shown on the server: nickname, then display name, then username.
+     *
+     * @param  array<string, mixed>  $member
+     */
     private static function displayName(array $member): string
     {
         return $member['nick'] ?? $member['user']['global_name'] ?? $member['user']['username'];
     }
 
+    /**
+     * Lowercases the text, turns accents into plain letters and everything else into single spaces,
+     * so names compare the same way they are typed.
+     */
     private static function normalize(string $text): string
     {
         return trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower(Str::ascii($text))));
     }
 
+    /**
+     * Rates how well a name matches the query. Lower is better: 0 means the name starts with the query,
+     * 1 that it contains it, 10 and up that every word of the query matched a word of the name.
+     * Returns null if it doesn't match.
+     */
     private static function matchScore(string $name, string $query): ?int
     {
         if ($name === '') {
@@ -103,6 +146,10 @@ class GuildMembers
         return $total;
     }
 
+    /**
+     * Rates how well one word matches one query word: 0 for a prefix, 1 for a substring,
+     * 2 for an abbreviation and 3 for a small typo. Returns null if it doesn't match.
+     */
     private static function tokenScore(string $word, string $token): ?int
     {
         $length = strlen($token);
@@ -124,6 +171,9 @@ class GuildMembers
         return null;
     }
 
+    /**
+     * Checks whether all letters of the needle appear in the haystack in the same order, e.g. jstn in justin.
+     */
     private static function isSubsequence(string $needle, string $haystack): bool
     {
         $position = 0;

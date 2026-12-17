@@ -66,6 +66,19 @@ class AutoSetup
 
     public function __construct(private Discord $discord, private SetupMessages $messages, private ReadOnlyChannels $readOnly) {}
 
+    /**
+     * Sets up the chosen areas (tickets, moderation, protection, verification) on a Discord server.
+     * Existing channels and roles are reused, missing ones are created. Stops early if the bot
+     * can't load the server or lacks the permission to manage channels and roles.
+     * Every step is logged and shown to the user as the setup log.
+     *
+     * @param  string  $guildId
+     * @param  string  $guildName
+     * @param  list<'tickets'|'moderation'|'protection'|'verification'>  $areas
+     * @param  list<string>  $teamRoles  IDs of the roles that get access to the team channels.
+     * @param  string  $userName  Shown in the server's audit log as the person who ran the setup.
+     * @return list<array{ok: bool, text: string}>
+     */
     public function run(string $guildId, string $guildName, array $areas, array $teamRoles, string $userName): array
     {
         $this->guildId = $guildId;
@@ -112,6 +125,9 @@ class AutoSetup
         return $this->steps;
     }
 
+    /**
+     * Sets up a private mod log channel and turns on direct messages to punished members.
+     */
     private function moderation(): void
     {
         $row = Guild::forDiscordId($this->guildId);
@@ -121,6 +137,10 @@ class AutoSetup
         $this->done(__('setup.step_mod_dm'));
     }
 
+    /**
+     * Sets up the ticket category with a panel and a log channel, adds a default ticket type
+     * if the server has none yet and posts the ticket panel.
+     */
     private function tickets(): void
     {
         $row = Guild::forDiscordId($this->guildId);
@@ -164,6 +184,10 @@ class AutoSetup
         }
     }
 
+    /**
+     * Turns on link, raid and spam protection, adds the scam and staff word lists, exempts the team roles
+     * from the link filter, blocks threads in read-only channels and syncs the AutoMod rules.
+     */
     private function protection(): void
     {
         $row = Guild::forDiscordId($this->guildId);
@@ -203,6 +227,10 @@ class AutoSetup
         }
     }
 
+    /**
+     * Sets up verification: a role for new members that only sees the verify channel.
+     * Every other channel is hidden from that role, then the verify message is posted.
+     */
     private function verification(string $guildName): void
     {
         $row = Guild::forDiscordId($this->guildId);
@@ -256,6 +284,11 @@ class AutoSetup
         }
     }
 
+    /**
+     * Finds the verification role (the configured one or one with the default name) or creates it.
+     * Returns its ID, or null if creating failed or the role is above the bot's highest role,
+     * because the bot couldn't assign it then.
+     */
     private function ensureVerifyRole(?string $configured): ?string
     {
         $names = $this->names('role_unverified');
@@ -292,6 +325,16 @@ class AutoSetup
         return $created['id'];
     }
 
+    /**
+     * Finds the channel for a key (the configured one or one with the default name) or creates it.
+     * Returns its ID, or null if creating failed.
+     *
+     * @param  string|null  $configured  The channel ID saved in the settings, if any.
+     * @param  string  $key  Translation key of the channel name, e.g. channel_modlog.
+     * @param  int  $type  Discord channel type.
+     * @param  string|null  $parent  ID of the category to create it in.
+     * @param  list<array<string, mixed>>  $overwrites  Permission overwrites for a new channel.
+     */
     private function ensureChannel(?string $configured, string $key, int $type, ?string $parent, array $overwrites): ?string
     {
         $existing = $this->found($configured, $key, $type);
@@ -321,6 +364,14 @@ class AutoSetup
         return $created['id'];
     }
 
+    /**
+     * Returns the configured channel if it still exists, otherwise one with a default name for this key.
+     *
+     * @param  string|null  $configured  The channel ID saved in the settings, if any.
+     * @param  string  $key  Translation key of the channel name.
+     * @param  int  $type  Discord channel type.
+     * @return array<string, mixed>|null
+     */
     private function found(?string $configured, string $key, int $type): ?array
     {
         $channels = collect($this->channels);
@@ -336,6 +387,12 @@ class AutoSetup
         return $channels->first(fn ($c) => $c['type'] === $type && in_array(mb_strtolower($c['name']), $names, true));
     }
 
+    /**
+     * Returns the default name for a key in the dashboard language, the server language and English,
+     * so existing channels and roles are found whatever language they were created in.
+     *
+     * @return list<string>
+     */
     private function names(string $key): array
     {
         return array_values(array_unique(array_map('mb_strtolower', [
@@ -345,6 +402,9 @@ class AutoSetup
         ])));
     }
 
+    /**
+     * Sets a role's permissions in a channel. Returns false if Discord refused.
+     */
     private function permit(string $channelId, string $roleId, int $allow, int $deny): bool
     {
         try {
@@ -356,6 +416,12 @@ class AutoSetup
         }
     }
 
+    /**
+     * Checks whether the role is already denied from viewing the channel.
+     *
+     * @param  array<string, mixed>  $channel
+     * @param  string  $roleId
+     */
     private function alreadyHidden(array $channel, string $roleId): bool
     {
         foreach ($channel['permission_overwrites'] ?? [] as $overwrite) {
@@ -367,6 +433,11 @@ class AutoSetup
         return false;
     }
 
+    /**
+     * Permissions for a team-only channel: hidden from everyone, visible to the bot and the team roles.
+     *
+     * @return list<array<string, string|int>>
+     */
     private function privateOverwrites(): array
     {
         return [
@@ -376,6 +447,11 @@ class AutoSetup
         ];
     }
 
+    /**
+     * Permissions for a channel everyone can read but not write in, like the ticket panel.
+     *
+     * @return list<array<string, string|int>>
+     */
     private function readOnlyOverwrites(): array
     {
         return [
@@ -384,11 +460,17 @@ class AutoSetup
         ];
     }
 
+    /**
+     * @return list<array<string, string|int>>
+     */
     private function teamOverwrites(): array
     {
         return array_map(fn ($id) => ['id' => $id, 'type' => self::ROLE, 'allow' => (string) self::TEAM_ACCESS, 'deny' => '0'], $this->teamRoles);
     }
 
+    /**
+     * Adds up the server-wide permissions of the bot's roles (including @everyone).
+     */
     private function botPermissions(): int
     {
         $botRoles = $this->discord->botMember($this->guildId)['roles'] ?? [];
@@ -402,6 +484,9 @@ class AutoSetup
         return $value;
     }
 
+    /**
+     * Returns the position of the bot's highest role. Roles above it can't be assigned by the bot.
+     */
     private function botTopPosition(): int
     {
         $botRoles = $this->discord->botMember($this->guildId)['roles'] ?? [];
@@ -409,11 +494,17 @@ class AutoSetup
         return (int) collect($this->roles)->whereIn('id', $botRoles)->max('position');
     }
 
+    /**
+     * Checks a permission flag. Administrator counts as having every permission.
+     */
     private function has(int $permissions, int $flag): bool
     {
         return ($permissions & self::ADMINISTRATOR) === self::ADMINISTRATOR || ($permissions & $flag) === $flag;
     }
 
+    /**
+     * Returns a channel name for the setup log: #name for channels, just the name for categories.
+     */
     private function label(string $channelId): string
     {
         $channel = collect($this->channels)->first(fn ($c) => $c['id'] === $channelId);
@@ -424,6 +515,11 @@ class AutoSetup
         return $channel['type'] === self::CATEGORY ? $channel['name'] : '#'.$channel['name'];
     }
 
+    /**
+     * Returns the role names as @mentions for the setup log, separated by commas.
+     *
+     * @param  list<string>  $ids
+     */
     private function roleNames(array $ids): string
     {
         return collect($this->roles)->whereIn('id', $ids)->pluck('name')->map(fn ($name) => '@'.$name)->implode(', ');

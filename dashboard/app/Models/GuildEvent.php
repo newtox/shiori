@@ -17,6 +17,11 @@ class GuildEvent extends Model
         return $this->hasMany(GuildEventInvite::class, 'event_id');
     }
 
+    /**
+     * Returns the IDs of all voice channels of the event, the main one first.
+     *
+     * @return list<string>
+     */
     public function voiceChannelIds(): array
     {
         return array_values(array_filter([

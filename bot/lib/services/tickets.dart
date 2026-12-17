@@ -51,6 +51,7 @@ final _hidden = _permissions([Permissions.viewChannel]);
 Flags<Permissions> _permissions(List<Flag<Permissions>> flags) =>
     Flags<Permissions>(flags.fold(0, (value, flag) => value | flag.value));
 
+/// Loads the server's settings row, or null if it has none.
 Future<ResultRow?> _guildRow(Snowflake guildId) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -59,6 +60,7 @@ Future<ResultRow?> _guildRow(Snowflake guildId) =>
       return rows.isEmpty ? null : rows.first;
     });
 
+/// Loads a ticket type of the server, or null if it doesn't exist (anymore).
 Future<TicketType?> _type(Snowflake guildId, int? typeId) async {
   if (typeId == null) return null;
   return withConnection((connection) async {
@@ -69,6 +71,7 @@ Future<TicketType?> _type(Snowflake guildId, int? typeId) async {
   });
 }
 
+/// How many open tickets the user has on the server.
 Future<int> _openCount(Snowflake guildId, Snowflake userId) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -77,6 +80,8 @@ Future<int> _openCount(Snowflake guildId, Snowflake userId) =>
       return (rows.first['open'] as num).toInt();
     });
 
+/// Saves a new ticket with the next ticket number of the server. Two tickets at the same time can
+/// get the same number, then the insert is retried.
 Future<Ticket> _insertTicket(Snowflake guildId, TicketType type, User user) =>
     withConnection((connection) async {
       for (var attempt = 0;; attempt++) {
@@ -115,6 +120,7 @@ Future<void> _setChannel(Ticket ticket, Snowflake channelId) =>
 Future<void> _deleteTicket(Ticket ticket) => withConnection((connection) =>
     connection.query('DELETE FROM `tickets` WHERE `id` = ?;', [ticket.id]));
 
+/// Whether the member has the permission on the server. Owner and admins always have it.
 Future<bool> _hasPermission(
     Guild guild, Member member, Flag<Permissions> flag) async {
   if (member.id == guild.ownerId) return true;
@@ -129,6 +135,7 @@ Future<bool> _hasPermission(
   return permissions.has(Permissions.administrator) || permissions.has(flag);
 }
 
+/// Whether the member handles tickets of this type: one of the type's roles, or Manage Channels.
 Future<bool> _isTeam(Guild guild, Member member, Ticket ticket) async {
   final type = await _type(guild.id, ticket.typeId);
   if (type != null && member.roleIds.any(type.roles.contains)) return true;
@@ -138,6 +145,7 @@ Future<bool> _isTeam(Guild guild, Member member, Ticket ticket) async {
 String _authorName(MessageAuthor author) =>
     author is User ? (author.globalName ?? author.username) : author.username;
 
+/// The text of a message for the transcript: the content plus the embed texts.
 String? _messageText(Message message) {
   final parts = [
     if (message.content.isNotEmpty) message.content,
@@ -150,6 +158,7 @@ String? _messageText(Message message) {
   return parts.isEmpty ? null : parts.join('\n');
 }
 
+/// Loads all messages of the ticket channel, 100 at a time, oldest first.
 Future<List<Message>> _history(TextChannel channel) async {
   final messages = <Message>[];
   Snowflake? before;
@@ -163,6 +172,7 @@ Future<List<Message>> _history(TextChannel channel) async {
   return messages.reversed.toList();
 }
 
+/// Saves the messages of a ticket for the dashboard and returns them as a plain text transcript.
 Future<String> _saveTranscript(Ticket ticket, List<Message> messages) async {
   final lines = <String>[];
   await withConnection((connection) async {
@@ -199,6 +209,7 @@ Future<String> _saveTranscript(Ticket ticket, List<Message> messages) async {
   return lines.join('\n');
 }
 
+/// Posts a closed ticket to the ticket log channel with who opened and closed it and the transcript as a file.
 Future<void> _postLog(NyxxGateway client, ResultRow settings, Ticket ticket,
     User closer, String? reason, String transcript) async {
   final channelId = textOrNull(settings['ticket_log_channel']);
@@ -256,6 +267,9 @@ Future<void> _postLog(NyxxGateway client, ResultRow settings, Ticket ticket,
   }
 }
 
+/// Opens a ticket from a panel button: checks the blacklist and the server's limit of open tickets,
+/// creates a private channel for the user and the team, posts the welcome message with a close button
+/// and tells the user where to find it. If creating the channel fails, the ticket is deleted again.
 Future<void> _open(NyxxGateway client, MessageComponentInteraction interaction,
     int typeId) async {
   final guildId = interaction.guildId;
@@ -371,6 +385,7 @@ Future<void> _open(NyxxGateway client, MessageComponentInteraction interaction,
   }
 }
 
+/// Closes a ticket from the close button, if the user opened it or is in the team.
 Future<void> _closeFromButton(
     NyxxGateway client, MessageComponentInteraction interaction) async {
   final guildId = interaction.guildId;
@@ -402,6 +417,7 @@ Future<void> _closeFromButton(
   await closeTicket(client, ticket, user);
 }
 
+/// The open ticket that belongs to the channel, or null if it isn't a ticket channel.
 Future<Ticket?> ticketForChannel(Snowflake channelId) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -410,12 +426,15 @@ Future<Ticket?> ticketForChannel(Snowflake channelId) =>
       return rows.isEmpty ? null : Ticket.fromRow(rows.first);
     });
 
+/// Whether the member may close the ticket: the user who opened it or the team.
 Future<bool> mayManageTicket(Guild guild, Member member, Ticket ticket) async =>
     member.id == ticket.userId || await _isTeam(guild, member, ticket);
 
 Future<bool> isTicketTeam(Guild guild, Member member, Ticket ticket) =>
     _isTeam(guild, member, ticket);
 
+/// Closes a ticket: saves the transcript, marks it as closed, posts it to the log channel
+/// and deletes the channel after a short delay. A ticket that is already being closed is skipped.
 Future<void> closeTicket(NyxxGateway client, Ticket ticket, User closer,
     {String? reason}) async {
   final channelId = ticket.channelId;
@@ -451,6 +470,7 @@ Future<void> closeTicket(NyxxGateway client, Ticket ticket, User closer,
   }
 }
 
+/// Listens for clicks on ticket buttons and marks tickets as closed whose channel was deleted by hand.
 void setupTicketHandlers(NyxxGateway client) {
   client.onMessageComponentInteraction.listen((event) async {
     final interaction = event.interaction;

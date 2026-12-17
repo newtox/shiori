@@ -81,6 +81,10 @@ class Discord
         ]);
     }
 
+    /**
+     * Builds the link to add the bot with all permissions it needs.
+     * With a server ID, Discord preselects that server and doesn't let the user pick another one.
+     */
     public function inviteUrl(?string $guildId = null): string
     {
         return 'https://discord.com/oauth2/authorize?'.http_build_query(array_filter([
@@ -131,6 +135,11 @@ class Discord
         return $this->asUser($accessToken)->get('/users/@me/guilds')->throw()->json();
     }
 
+    /**
+     * Returns the IDs of all servers the bot is on, as keys for fast lookups. Cached for a minute.
+     *
+     * @return array<string, true>
+     */
     public function botGuildIds(): array
     {
         return Cache::remember('discord:bot:guild-ids', 60, function () {
@@ -176,11 +185,22 @@ class Discord
         return $url ?: null;
     }
 
+    /**
+     * Loads a Discord user by ID. Cached for ten minutes.
+     *
+     * @return array<string, mixed>
+     */
     public function user(string $userId): array
     {
         return Cache::remember("discord:user:{$userId}:profile", 600, fn () => $this->asBot()->get("/users/{$userId}")->throw()->json());
     }
 
+    /**
+     * Sends a message and returns its ID.
+     *
+     * @param  string  $channelId
+     * @param  array<string, mixed>  $payload  Message as the Discord API expects it.
+     */
     public function sendMessage(string $channelId, array $payload): ?string
     {
         return $this->asBot()->post("/channels/{$channelId}/messages", $payload)->throw()->json('id');
@@ -201,6 +221,12 @@ class Discord
             ->json());
     }
 
+    /**
+     * Gets fresh links for Discord attachment URLs, because those expire after a while.
+     *
+     * @param  list<string>  $urls
+     * @return array<string, string> Old URL => new URL.
+     */
     public function refreshAttachmentUrls(array $urls): array
     {
         if ($urls === []) {
@@ -212,6 +238,9 @@ class Discord
             ->all();
     }
 
+    /**
+     * Deletes a message. A message that is already gone counts as deleted.
+     */
     public function deleteMessage(string $channelId, string $messageId): void
     {
         $response = $this->asBot()->delete("/channels/{$channelId}/messages/{$messageId}");
@@ -220,11 +249,21 @@ class Discord
         }
     }
 
+    /**
+     * Loads the server's channels. Cached for 30 seconds, see forgetGuildCache().
+     *
+     * @return list<array<string, mixed>>
+     */
     public function guildChannels(string $guildId): array
     {
         return Cache::remember("discord:guild:{$guildId}:channels", 30, fn () => $this->asBot()->get("/guilds/{$guildId}/channels")->throw()->json());
     }
 
+    /**
+     * Loads the server's roles. Cached for 30 seconds, see forgetGuildCache().
+     *
+     * @return list<array<string, mixed>>
+     */
     public function guildRoles(string $guildId): array
     {
         return Cache::remember("discord:guild:{$guildId}:roles", 30, fn () => $this->asBot()->get("/guilds/{$guildId}/roles")->throw()->json());
@@ -242,6 +281,12 @@ class Discord
         return Cache::remember("discord:guild:{$guildId}:bot-member", 30, fn () => $this->asBot()->get("/guilds/{$guildId}/members/{$botId}")->throw()->json());
     }
 
+    /**
+     * Changes the bot's server profile. Name style changes are sent to API v9.
+     *
+     * @param  string  $guildId
+     * @param  array<string, mixed>  $payload
+     */
     public function updateBotMember(string $guildId, array $payload): void
     {
         $path = "/guilds/{$guildId}/members/@me";
@@ -254,6 +299,11 @@ class Discord
         return Cache::remember("discord:guild:{$guildId}:info", 300, fn () => $this->asBot()->get("/guilds/{$guildId}", ['with_counts' => 'true'])->throw()->json());
     }
 
+    /**
+     * Loads the server's members, 1000 per request and at most MEMBER_LIMIT. Cached for two minutes.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function guildMembers(string $guildId): array
     {
         return Cache::remember("discord:guild:{$guildId}:members", 120, function () use ($guildId) {
@@ -282,6 +332,11 @@ class Discord
             ->json());
     }
 
+    /**
+     * Loads one member, or null if the user isn't on the server.
+     *
+     * @return array<string, mixed>|null
+     */
     public function guildMember(string $guildId, string $userId): ?array
     {
         $response = $this->asBot()->get("/guilds/{$guildId}/members/{$userId}");
@@ -289,6 +344,11 @@ class Discord
         return $response->status() === 404 ? null : $response->throw()->json();
     }
 
+    /**
+     * Loads a ban, or null if the user isn't banned.
+     *
+     * @return array<string, mixed>|null
+     */
     public function guildBan(string $guildId, string $userId): ?array
     {
         $response = $this->asBot()->get("/guilds/{$guildId}/bans/{$userId}");
@@ -308,6 +368,12 @@ class Discord
             ->delete("/guilds/{$guildId}/members/{$userId}/roles/{$roleId}")->throw();
     }
 
+    /**
+     * Opens a direct message channel with the user and sends the message. Returns the message ID.
+     *
+     * @param  string  $userId
+     * @param  array<string, mixed>  $payload  Message as the Discord API expects it.
+     */
     public function sendDirectMessage(string $userId, array $payload): ?string
     {
         $channelId = $this->asBot()->post('/users/@me/channels', ['recipient_id' => $userId])->throw()->json('id');
@@ -327,6 +393,9 @@ class Discord
             ->post("/guilds/{$guildId}/roles", $payload)->throw()->json();
     }
 
+    /**
+     * Deletes a channel. A channel that is already gone counts as deleted.
+     */
     public function deleteChannel(string $channelId, string $reason): void
     {
         $response = $this->asBot()->withHeaders(['X-Audit-Log-Reason' => rawurlencode($reason)])
@@ -336,6 +405,9 @@ class Discord
         }
     }
 
+    /**
+     * Deletes a role. A role that is already gone counts as deleted.
+     */
     public function deleteRole(string $guildId, string $roleId, string $reason): void
     {
         $response = $this->asBot()->withHeaders(['X-Audit-Log-Reason' => rawurlencode($reason)])
@@ -345,6 +417,16 @@ class Discord
         }
     }
 
+    /**
+     * Sets the permission overwrite of a role or member in a channel.
+     *
+     * @param  string  $channelId
+     * @param  string  $targetId  ID of the role or member.
+     * @param  int  $type  0 for a role, 1 for a member.
+     * @param  int  $allow  Permission bits to allow.
+     * @param  int  $deny  Permission bits to deny.
+     * @param  string  $reason  Shown in the server's audit log.
+     */
     public function setChannelPermission(string $channelId, string $targetId, int $type, int $allow, int $deny, string $reason): void
     {
         $this->asBot()->withHeaders(['X-Audit-Log-Reason' => rawurlencode($reason)])
@@ -355,6 +437,11 @@ class Discord
             ])->throw();
     }
 
+    /**
+     * Loads the server's AutoMod rules. Anything that isn't a list of rules is treated as no rules.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function autoModRules(string $guildId): array
     {
         $rules = $this->asBot()->get("/guilds/{$guildId}/auto-moderation/rules")->throw()->json();
@@ -367,6 +454,13 @@ class Discord
         return (string) $this->asBot()->post("/guilds/{$guildId}/auto-moderation/rules", $rule)->throw()->json('id');
     }
 
+    /**
+     * Updates a rule. Returns false if the rule doesn't exist anymore.
+     *
+     * @param  string  $guildId
+     * @param  string  $ruleId
+     * @param  array<string, mixed>  $rule
+     */
     public function updateAutoModRule(string $guildId, string $ruleId, array $rule): bool
     {
         $response = $this->asBot()->patch("/guilds/{$guildId}/auto-moderation/rules/{$ruleId}", $rule);
@@ -395,6 +489,9 @@ class Discord
         Cache::forget('discord:bot:guild-ids');
     }
 
+    /**
+     * Clears the cached channels, roles, emojis and bot member of a server, e.g. after the setup changed them.
+     */
     public function forgetGuildCache(string $guildId): void
     {
         foreach (['channels', 'roles', 'emojis', 'bot-member', 'info', 'members'] as $key) {

@@ -28,11 +28,17 @@ class BotStatus extends Model
         ];
     }
 
+    /**
+     * Returns the status the bot last reported, or null if it hasn't reported yet or the database isn't reachable.
+     */
     public static function current(): ?self
     {
         return rescue(fn () => static::query()->find(1), null, report: false);
     }
 
+    /**
+     * Checks whether the bot is known to be offline. Unknown counts as online.
+     */
     public static function offline(): bool
     {
         $status = static::current();

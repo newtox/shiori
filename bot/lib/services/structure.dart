@@ -68,6 +68,7 @@ const _channelTypes = {
   16: 'media',
 };
 
+/// Turns a permission bitfield into permission names. Unknown bits are named `BIT_<n>`.
 List<String> _permissions(Object? value) {
   final bits = BigInt.parse(value?.toString() ?? '0');
   return [
@@ -77,6 +78,7 @@ List<String> _permissions(Object? value) {
   ];
 }
 
+/// Loads a list from the Discord API for the server, e.g. its roles or channels.
 Future<List<Map<String, dynamic>>> _get(
   NyxxRest client,
   String guildId,
@@ -92,6 +94,8 @@ Future<List<Map<String, dynamic>>> _get(
 String _overwriteKey(Map<String, dynamic> overwrite) =>
     '${overwrite['id']}:${overwrite['allow']}:${overwrite['deny']}';
 
+/// Describes a channel for the export: name, type, topic and the permission overwrites
+/// that differ from its category.
 Map<String, dynamic> _channel(
   Map<String, dynamic> channel,
   Map<String, Map<String, dynamic>> byId,
@@ -136,6 +140,8 @@ Map<String, dynamic> _channel(
   };
 }
 
+/// Exports the server's roles and channels with their permissions as JSON,
+/// with channels sorted below their categories.
 Future<String> exportGuildStructure(NyxxRest client, Guild guild) async {
   final guildId = guild.id.toString();
   final roles = await _get(client, guildId, 'roles');

@@ -46,6 +46,9 @@ class DashboardUser extends Authenticatable
         });
     }
 
+    /**
+     * Loads the user's bot settings, or new unsaved ones with the default language and color.
+     */
     public function botSettings(): BotUser
     {
         return BotUser::firstOrNew(['id' => (string) $this->id], [

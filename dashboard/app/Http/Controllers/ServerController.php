@@ -38,6 +38,10 @@ class ServerController extends Controller
         ]);
     }
 
+    /**
+     * Shows the server overview with member counts, Premium status and which modules are set up.
+     * Users who can't manage the server are sent to the member list instead.
+     */
     public function show(Request $request, string $guild, Premium $premium, SourceManager $streams): View|RedirectResponse
     {
         [$found, $guilds] = $this->resolve($request, $guild, null);
@@ -301,6 +305,15 @@ class ServerController extends Controller
         return view('servers.modlog', ['guild' => $found, 'guilds' => $guilds]);
     }
 
+    /**
+     * Finds the server among the user's dashboard servers and checks the ability.
+     * Stops with 403 if the user may not open it.
+     *
+     * @param  Request  $request
+     * @param  string  $guild
+     * @param  string|null  $ability  manage, moderate or appeals. Null only checks that the user is a member.
+     * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>} The server and all of the user's servers.
+     */
     private function resolve(Request $request, string $guild, ?string $ability = 'manage'): array
     {
         $guilds = $this->access->dashboardGuilds($request->user());

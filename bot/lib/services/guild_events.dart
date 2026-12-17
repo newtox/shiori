@@ -85,6 +85,8 @@ final _hidden = _permissions([Permissions.viewChannel]);
 Flags<Permissions> _permissions(List<Flag<Permissions>> flags) =>
     Flags<Permissions>(flags.fold(0, (value, flag) => value | flag.value));
 
+/// Permissions for the event channels: hidden from everyone, open to the event role, the creator
+/// and the team role. With [readOnly] (the info channel) the event role may only read and react.
 List<PermissionOverwriteBuilder> _overwrites(Guild guild, Snowflake botId,
         Snowflake roleId, Snowflake creatorId, Snowflake? teamId,
         {bool readOnly = false}) =>
@@ -108,15 +110,18 @@ List<PermissionOverwriteBuilder> _overwrites(Guild guild, Snowflake botId,
             id: teamId, type: PermissionOverwriteType.role, allow: _teamAccess),
     ];
 
+/// Lowercases a name and collapses spaces, so names compare the same way they are typed.
 String _normalize(String name) =>
     name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+/// Runs the action and ignores errors, for cleanups where a part may already be gone.
 Future<void> _quietly(Future<void> Function() action) async {
   try {
     await action();
   } catch (_) {}
 }
 
+/// Deletes the given channels and the role of an event. Parts that are already gone are skipped.
 Future<void> _deleteParts(NyxxRest client, Snowflake guildId,
     {Snowflake? roleId, List<Snowflake?> channels = const []}) async {
   for (final channelId in channels) {
@@ -131,6 +136,7 @@ Future<void> _deleteParts(NyxxRest client, Snowflake guildId,
   }
 }
 
+/// Saves an invite with its [status], or deletes it if [status] is null.
 Future<void> _setInvite(int eventId, Snowflake userId, String? status,
     {Snowflake? invitedBy}) async {
   try {
@@ -157,6 +163,7 @@ Future<void> _respondUpdate(
   );
 }
 
+/// Posts a short note in the event chat, e.g. that someone joined.
 Future<void> _announce(
     NyxxGateway client, GuildEvent event, String key, Snowflake userId) async {
   final channelId = event.textChannelId;
@@ -173,6 +180,8 @@ Future<void> _announce(
   }
 }
 
+/// Handles a click on the join or leave button of an invite: gives or takes the event role,
+/// updates the invite and tells the event chat.
 Future<void> _answer(NyxxGateway client,
     MessageComponentInteraction interaction, int eventId, bool join) async {
   final user = interaction.member?.user ?? interaction.user;
@@ -220,6 +229,7 @@ Future<void> _answer(NyxxGateway client,
       join ? 'event_channel_joined' : 'event_channel_left', user.id);
 }
 
+/// Loads an event by ID. With [guildId], only an event of that server is found.
 Future<GuildEvent?> findEvent(int id, {Snowflake? guildId}) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -239,6 +249,7 @@ Future<List<GuildEvent>> guildEvents(Snowflake guildId) =>
       return rows.map(GuildEvent.fromRow).toList();
     });
 
+/// The members (no bots) who have the event role.
 Future<List<Snowflake>> eventParticipants(Guild guild, GuildEvent event) async {
   final roleId = event.roleId;
   if (roleId == null) return [];
@@ -250,6 +261,7 @@ Future<List<Snowflake>> eventParticipants(Guild guild, GuildEvent event) async {
   ];
 }
 
+/// The invite status of every invited user of the event, by user ID.
 Future<Map<Snowflake, String>> eventInvites(int eventId) =>
     withConnection((connection) async {
       final rows = await connection.query(
@@ -261,6 +273,7 @@ Future<Map<Snowflake, String>> eventInvites(int eventId) =>
       };
     });
 
+/// The server's events as autocomplete choices.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> eventChoices(
   AutocompleteContext context,
 ) async {
@@ -279,6 +292,9 @@ Future<Iterable<CommandOptionChoiceBuilder<String>>> eventChoices(
   }
 }
 
+/// Creates an event on Discord: a role, a private category with an info channel, a chat and
+/// [voiceCount] voice channels, then gives the creator the role. If one step fails, everything
+/// created so far is deleted again and null is returned.
 Future<GuildEvent?> createEvent(
     NyxxGateway client, Guild guild, String name, Member creator,
     {Role? team, int voiceCount = 1}) async {
@@ -376,6 +392,7 @@ Future<GuildEvent?> createEvent(
   }
 }
 
+/// Ends an event: deletes its role and channels on Discord and removes it with its invites.
 Future<void> endEvent(NyxxGateway client, GuildEvent event) async {
   await _deleteParts(
     client,
@@ -477,6 +494,8 @@ Future<({Set<Snowflake> ids, List<String> unknown})> inviteTargets(
   return (ids: ids, unknown: unknown);
 }
 
+/// Sends an invite as a direct message with join and leave buttons and saves it as pending.
+/// Returns false for bots or if the user doesn't accept direct messages.
 Future<bool> sendInvite(NyxxGateway client, GuildEvent event, Guild guild,
     User inviter, Snowflake userId, String? message) async {
   try {
@@ -523,6 +542,7 @@ Future<bool> sendInvite(NyxxGateway client, GuildEvent event, Guild guild,
   }
 }
 
+/// Listens for clicks on invite buttons and forgets event channels that were deleted by hand.
 void setupGuildEventHandlers(NyxxGateway client) {
   client.onMessageComponentInteraction.listen((event) async {
     final interaction = event.interaction;

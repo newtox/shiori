@@ -26,6 +26,7 @@ const _eventDescription = {
   Locale.zhTw: '活動。',
 };
 
+/// Finds the event picked in a command option on this server. Answers with an error and returns null if it doesn't exist.
 Future<GuildEvent?> _event(ChatContext context, String value) async {
   final id = int.tryParse(value);
   final event =
@@ -34,6 +35,7 @@ Future<GuildEvent?> _event(ChatContext context, String value) async {
   return event;
 }
 
+/// Mentions the users in a list that fits into an embed field, with a note how many more there are.
 Future<String> _mentionList(User user, List<Snowflake> ids) async {
   if (ids.isEmpty) return await localized(user, 'event_info_nobody');
   final shown = <String>[];

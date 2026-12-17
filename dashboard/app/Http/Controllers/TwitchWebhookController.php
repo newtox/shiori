@@ -14,6 +14,11 @@ use function Illuminate\Support\defer;
 
 class TwitchWebhookController extends Controller
 {
+    /**
+     * Handles Twitch EventSub requests: answers the verification challenge, forgets revoked webhooks
+     * and announces or ends streams. Every message is only handled once and the work runs after the response,
+     * because Twitch expects a quick answer.
+     */
     public function __invoke(Request $request, Twitch $twitch, Announcer $announcer): Response
     {
         $id = (string) $request->header('Twitch-Eventsub-Message-Id');

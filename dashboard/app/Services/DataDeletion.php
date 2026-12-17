@@ -54,6 +54,11 @@ class DataDeletion
         return app(AutoMod::class);
     }
 
+    /**
+     * Resets all of a server's settings: removes the AutoMod rules, the bot's server profile and the
+     * ticket panel and verify messages, then deletes the settings, ticket types, warn rules,
+     * stream subscriptions and server tags. Logs, tickets and levels are kept.
+     */
     public function resetGuild(string $guildId): void
     {
         $row = Guild::query()->find($guildId);
@@ -79,6 +84,13 @@ class DataDeletion
         $this->discord->forgetGuildCache($guildId);
     }
 
+    /**
+     * Resets one settings section to its defaults and deletes the data that belongs to it,
+     * e.g. the ticket types for tickets. Posted messages of the section are deleted on Discord too.
+     *
+     * @param  string  $guildId
+     * @param  string  $section  A key of SECTION_COLUMNS.
+     */
     public function resetSection(string $guildId, string $section): void
     {
         $row = Guild::query()->find($guildId);
@@ -118,6 +130,10 @@ class DataDeletion
         };
     }
 
+    /**
+     * Deletes everything Shiori stores about a server, including tickets, cases, levels and events,
+     * and makes the bot leave it.
+     */
     public function deleteGuild(string $guildId): void
     {
         $this->resetGuild($guildId);
@@ -138,6 +154,10 @@ class DataDeletion
         $this->discord->leaveGuild($guildId);
     }
 
+    /**
+     * Deletes a dashboard user and their data: levels, credits, items, tags, appeals and starboard posts.
+     * Tickets and events they took part in are kept, but their name is replaced with DELETED_USER.
+     */
     public function deleteUser(DashboardUser $user): void
     {
         $userId = (string) $user->id;

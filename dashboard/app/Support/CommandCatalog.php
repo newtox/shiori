@@ -12,6 +12,14 @@ class CommandCatalog
 
     private const SUB_COMMAND_GROUP = 2;
 
+    /**
+     * Turns the bot's slash commands into the command list of the info page.
+     * Every subcommand becomes its own entry. Restricted means the command needs a permission by default.
+     *
+     * @param  list<array<string, mixed>>  $commands  As Discord returns them.
+     * @param  string  $locale
+     * @return list<array{name: string, description: string, restricted: bool, entries: list<array{path: string, description: string, options: list<array{name: string, type: int, required: bool, description: string}>}>}>
+     */
     public static function build(array $commands, string $locale): array
     {
         return collect($commands)
@@ -28,6 +36,13 @@ class CommandCatalog
             ->all();
     }
 
+    /**
+     * Filters the command list by name, path and description. A leading slash is ignored.
+     *
+     * @param  list<array<string, mixed>>  $catalog  As build() returns it.
+     * @param  string  $query
+     * @return list<array<string, mixed>>
+     */
     public static function search(array $catalog, string $query): array
     {
         $query = mb_strtolower(trim(ltrim(trim($query), '/')));
@@ -46,6 +61,15 @@ class CommandCatalog
         }));
     }
 
+    /**
+     * Walks through subcommands and subcommand groups and returns one entry per callable command,
+     * e.g. /tag show.
+     *
+     * @param  array<string, mixed>  $option
+     * @param  string  $path  The command path so far, e.g. /tag.
+     * @param  string  $locale
+     * @return list<array{path: string, description: string, options: list<array{name: string, type: int, required: bool, description: string}>}>
+     */
     private static function entries(array $option, string $path, string $locale): array
     {
         $children = $option['options'] ?? [];
@@ -72,6 +96,13 @@ class CommandCatalog
         return $entries;
     }
 
+    /**
+     * Returns a text in the given language, falling back to the default text.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  string  $key  e.g. description.
+     * @param  string  $locale
+     */
     private static function text(array $item, string $key, string $locale): string
     {
         return (string) ($item[$key.'_localizations'][$locale] ?? $item[$key] ?? '');

@@ -27,6 +27,10 @@ class Tag extends Model
         return $this->hasMany(TagReport::class);
     }
 
+    /**
+     * Checks the content of a tag. Returns the translation key of the first problem
+     * (empty, server invite or mass mention), or null if the content is fine.
+     */
     public static function contentProblem(string $content): ?string
     {
         return match (true) {

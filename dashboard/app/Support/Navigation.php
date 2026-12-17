@@ -14,6 +14,13 @@ class Navigation
 
     public const ADMIN_ROUTES = ['admin', 'admin.*'];
 
+    /**
+     * Builds the sidebar for a server. Users who can't manage it only see the pages they have rights for,
+     * managers also get all settings sections.
+     *
+     * @param  array<string, mixed>  $guild  A server from GuildAccess::guilds().
+     * @return list<array{key: string, label: string, items: list<array{url: string, icon: string, label: string, active: bool}>, collapsible: bool, active: bool}>
+     */
     public static function forGuild(array $guild): array
     {
         $id = $guild['id'];
@@ -49,6 +56,9 @@ class Navigation
         return $groups;
     }
 
+    /**
+     * @return list<array{key: string, label: string, items: list<array{url: string, icon: string, label: string, active: bool}>, collapsible: bool, active: bool}>
+     */
     public static function forUser(): array
     {
         return [self::group('account', __('menu.account'), [
@@ -61,6 +71,9 @@ class Navigation
         ], collapsible: false)];
     }
 
+    /**
+     * @return list<array{key: string, label: string, items: list<array{url: string, icon: string, label: string, active: bool}>, collapsible: bool, active: bool}>
+     */
     public static function forInfo(): array
     {
         return [self::group('info', __('menu.info'), [
@@ -70,6 +83,9 @@ class Navigation
         ], collapsible: false)];
     }
 
+    /**
+     * @return list<array{key: string, label: string, items: list<array{url: string, icon: string, label: string, active: bool}>, collapsible: bool, active: bool}>
+     */
     public static function forAdmin(): array
     {
         return [self::group('admin', __('menu.admin'), [
@@ -82,6 +98,11 @@ class Navigation
         ], collapsible: false)];
     }
 
+    /**
+     * Builds the top menu. The admin entry is only shown to the bot owner.
+     *
+     * @return list<array{url: string, icon: string, label: string, active: bool}>
+     */
     public static function userMenu(): array
     {
         return array_filter([

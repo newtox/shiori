@@ -18,6 +18,7 @@ final blacklistCheck = Check(
   name: blacklistCheckName,
 );
 
+/// Loads the blacklisted users and servers from the database and keeps them in memory for a while.
 Future<void> _load() async {
   if (_loadedAt != null &&
       DateTime.now().difference(_loadedAt!) < _cacheLifetime) {
@@ -40,6 +41,7 @@ Future<void> _load() async {
   }
 }
 
+/// Whether the user is blacklisted. The bot owner never is.
 Future<bool> isUserBlacklisted(Snowflake userId) async {
   if (userId == ownerId) return false;
   await _load();
@@ -51,6 +53,7 @@ Future<bool> isGuildBlacklisted(Snowflake guildId) async {
   return _guilds.contains(guildId.toString());
 }
 
+/// Leaves the server if it is blacklisted. Returns whether it was blacklisted.
 Future<bool> leaveIfBlacklisted(NyxxGateway client, Snowflake guildId) async {
   if (!await isGuildBlacklisted(guildId)) return false;
   try {

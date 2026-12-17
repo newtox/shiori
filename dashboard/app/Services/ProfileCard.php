@@ -43,6 +43,14 @@ class ProfileCard
 
     public function __construct(private readonly ItemFrames $itemFrames) {}
 
+    /**
+     * Draws the profile card. Static parts are drawn once, then every frame only adds the background,
+     * the bar, the avatar and the frame for its point in time. Returns the image data and its MIME type:
+     * a GIF as soon as one layer is animated, otherwise a PNG.
+     *
+     * @param  array<string, mixed>  $data  As ProfileCardData::build() returns it.
+     * @return array{0: string, 1: 'image/png'|'image/gif'}
+     */
     public function render(array $data): array
     {
         if (! function_exists('imagecreatetruecolor') || ! function_exists('imagettftext')) {
@@ -93,6 +101,12 @@ class ProfileCard
         return [$this->gif($gif), 'image/gif'];
     }
 
+    /**
+     * Picks the frame count and the delay per frame (in hundredths of a second) for an animation
+     * of the given length, so it loops cleanly and stays below MAX_FRAMES.
+     *
+     * @return array{0: int, 1: int}
+     */
     private function timeline(int $duration): array
     {
         for ($delay = self::FRAME_DELAY; $delay <= self::FRAME_DELAY * 2; $delay++) {
@@ -106,6 +120,14 @@ class ProfileCard
         return [$count, (int) max(self::FRAME_DELAY, round($duration / $count))];
     }
 
+    /**
+     * Draws one frame: background, overlay, bar fill, avatar and frame, each at the given point in time.
+     *
+     * @param  GdImage  $overlay
+     * @param  GdImage|null  $mask  Shape of the filled part of the bar, null if it's empty.
+     * @param  array{0: int, 1: int, 2: int}  $accent  RGB color.
+     * @param  int  $time  In hundredths of a second.
+     */
     private function compose(GdImage $overlay, ?GdImage $mask, array $accent, int $time): GdImage
     {
         $img = imagecreatetruecolor(self::W, self::H);
@@ -139,6 +161,13 @@ class ProfileCard
         return $img;
     }
 
+    /**
+     * Draws everything that doesn't move: the boxes, the static avatar, the level, the XP and the stats.
+     * It is drawn at double size and scaled down for smooth edges.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array{0: int, 1: int, 2: int}  $accent  RGB color.
+     */
     private function overlay(array $data, array $accent): GdImage
     {
         $s = self::SCALE;
@@ -173,6 +202,11 @@ class ProfileCard
         return $out;
     }
 
+    /**
+     * Draws the shape of the filled part of the XP bar, with rounded ends. Null if nothing is filled yet.
+     *
+     * @param  float  $progress  From 0 to 1.
+     */
     private function barMask(float $progress): ?GdImage
     {
         if ($progress <= 0) {
@@ -199,6 +233,14 @@ class ProfileCard
         return $mask;
     }
 
+    /**
+     * Fills the bar shape with the equipped bar image, or with the accent color without one.
+     *
+     * @param  GdImage  $img
+     * @param  GdImage  $mask
+     * @param  GdImage|null  $style  The bar image for this frame.
+     * @param  array{0: int, 1: int, 2: int}  $accent  RGB color.
+     */
     private function drawBarFill(GdImage $img, GdImage $mask, ?GdImage $style, array $accent): void
     {
         $width = imagesx($mask);
@@ -227,6 +269,16 @@ class ProfileCard
         imagedestroy($layer);
     }
 
+    /**
+     * Loads an image layer at the given size. Returns null if there is no usable image.
+     * The duration is 0 for still images, animated ones also carry their frames.
+     *
+     * @param  array{path: ?string, animated: bool}|null  $source
+     * @param  int  $width
+     * @param  int  $height
+     * @param  bool  $cover  Crop to fill the size instead of stretching.
+     * @return array{image: ?GdImage, duration: int, files?: list<string>, delays?: list<int>, index?: ?int}|null
+     */
     private function layer(?array $source, int $width, int $height, bool $cover): ?array
     {
         $path = $source['path'] ?? null;
@@ -249,11 +301,20 @@ class ProfileCard
         return ['image' => ItemFrames::fit($image, $width, $height, $cover), 'duration' => 0];
     }
 
+    /**
+     * Keeps a layer only if it's animated. A still avatar is already part of the overlay.
+     *
+     * @param  array<string, mixed>|null  $layer
+     * @return array<string, mixed>|null
+     */
     private function animatedOnly(?array $layer): ?array
     {
         return $layer !== null && $layer['duration'] > 0 ? $layer : null;
     }
 
+    /**
+     * Draws a smooth circle used to cut the animated avatar into shape.
+     */
     private function circleMask(int $size): GdImage
     {
         $s = self::SCALE;
@@ -266,6 +327,9 @@ class ProfileCard
         return $mask;
     }
 
+    /**
+     * Copies the source onto the image, but only where the mask is visible.
+     */
     private function drawMasked(GdImage $img, GdImage $source, GdImage $mask, int $x0, int $y0): void
     {
         $width = imagesx($mask);
@@ -286,6 +350,13 @@ class ProfileCard
         imagedestroy($layer);
     }
 
+    /**
+     * Returns the image of a layer at the given point in time. Frames are loaded one at a time
+     * and only when the frame changes, to keep memory low.
+     *
+     * @param  string  $name  background, frame, bar or avatar.
+     * @param  int  $time  In hundredths of a second.
+     */
     private function at(string $name, int $time): ?GdImage
     {
         $layer = $this->layers[$name] ?? null;
@@ -329,6 +400,9 @@ class ProfileCard
         return (string) ob_get_clean();
     }
 
+    /**
+     * Turns the frames into a looping GIF with a shared 256-color palette and only the changed pixels per frame.
+     */
     private function gif(Imagick $gif): string
     {
         $gif->quantizeImages(256, Imagick::COLORSPACE_SRGB, 0, true, false);
@@ -343,6 +417,9 @@ class ProfileCard
         return $blob;
     }
 
+    /**
+     * Creates an empty, fully transparent image.
+     */
     private function transparent(int $width, int $height): GdImage
     {
         $img = imagecreatetruecolor($width, $height);
@@ -353,6 +430,12 @@ class ProfileCard
         return $img;
     }
 
+    /**
+     * Draws the background for users without one: a dark gradient tinted with the accent color.
+     *
+     * @param  GdImage  $img
+     * @param  array{0: int, 1: int, 2: int}  $accent  RGB color.
+     */
     private function drawDefaultBackground(GdImage $img, array $accent): void
     {
         $top = [24, 25, 28];
@@ -372,6 +455,18 @@ class ProfileCard
         }
     }
 
+    /**
+     * Draws the static avatar as a circle. Without a frame it gets a ring in the accent color,
+     * without an image a blurple circle is drawn instead.
+     *
+     * @param  GdImage  $img
+     * @param  string|null  $bytes  Raw image data.
+     * @param  int  $cx
+     * @param  int  $cy
+     * @param  int  $r
+     * @param  array{0: int, 1: int, 2: int}  $accent  RGB color.
+     * @param  bool  $ring
+     */
     private function drawAvatar(GdImage $img, ?string $bytes, int $cx, int $cy, int $r, array $accent, bool $ring): void
     {
         $s = self::SCALE;
@@ -406,6 +501,18 @@ class ProfileCard
         imagedestroy($scaled);
     }
 
+    /**
+     * Draws a rounded box on the double-size overlay. Coordinates are in card pixels.
+     *
+     * @param  GdImage  $img
+     * @param  int  $x1
+     * @param  int  $y1
+     * @param  int  $x2
+     * @param  int  $y2
+     * @param  int  $radius
+     * @param  array{0: int, 1: int, 2: int}  $rgb
+     * @param  int  $alpha  0 is opaque, 127 fully transparent.
+     */
     private function roundedRect(GdImage $img, int $x1, int $y1, int $x2, int $y2, int $radius, array $rgb, int $alpha): void
     {
         $s = self::SCALE;
@@ -427,6 +534,16 @@ class ProfileCard
         imagedestroy($layer);
     }
 
+    /**
+     * Draws a filled circle on the double-size overlay. Coordinates are in card pixels.
+     *
+     * @param  GdImage  $img
+     * @param  int  $cx
+     * @param  int  $cy
+     * @param  int  $r
+     * @param  array{0: int, 1: int, 2: int}  $rgb
+     * @param  int  $alpha  0 is opaque, 127 fully transparent.
+     */
     private function circle(GdImage $img, int $cx, int $cy, int $r, array $rgb, int $alpha): void
     {
         $s = self::SCALE;
@@ -434,6 +551,18 @@ class ProfileCard
         imagefilledellipse($img, $cx * $s, $cy * $s, $r * 2 * $s, $r * 2 * $s, $color);
     }
 
+    /**
+     * Writes text in the Rubik font on the double-size overlay. Coordinates are in card pixels.
+     *
+     * @param  GdImage  $img
+     * @param  string  $text
+     * @param  string  $weight  Font file suffix, e.g. Regular.
+     * @param  float  $size
+     * @param  int  $x
+     * @param  int  $baseline
+     * @param  array{0: int, 1: int, 2: int}  $rgb
+     * @param  string  $align  left or right. Right-aligned text ends at x.
+     */
     private function text(GdImage $img, string $text, string $weight, float $size, int $x, int $baseline, array $rgb, string $align = 'left'): void
     {
         $s = self::SCALE;
@@ -456,6 +585,9 @@ class ProfileCard
         return resource_path("fonts/Rubik-{$weight}.ttf");
     }
 
+    /**
+     * @return array{0: int, 1: int, 2: int}
+     */
     private function hex(string $hex): array
     {
         $hex = ltrim($hex, '#');

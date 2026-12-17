@@ -18,6 +18,12 @@ class ScamList
         ],
     ];
 
+    /**
+     * Loads the known scam domains from public lists and caches them for six hours
+     * (five minutes if no list could be loaded). The domains are the keys, so a lookup is a simple isset().
+     *
+     * @return array<string, true>
+     */
     public function domains(): array
     {
         $cached = Cache::get('scam-list:domains');
@@ -49,6 +55,10 @@ class ScamList
         return count($this->domains());
     }
 
+    /**
+     * Checks the host and all its parent domains against the scam list.
+     * Returns the listed domain it falls under, or null.
+     */
     public function listed(string $host): ?string
     {
         $domains = $this->domains();

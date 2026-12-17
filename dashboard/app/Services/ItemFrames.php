@@ -10,6 +10,17 @@ class ItemFrames
 {
     public const DIR = 'item-frames';
 
+    /**
+     * Splits an animated image into PNG frames at the given size and caches them on disk.
+     * Returns null if the file is missing, the image isn't animated or Imagick isn't installed.
+     * Delays are in hundredths of a second.
+     *
+     * @param  string  $path
+     * @param  int  $width
+     * @param  int  $height
+     * @param  bool  $cover  Crop to fill the size instead of stretching.
+     * @return array{files: list<string>, delays: list<int>}|null
+     */
     public function prepare(string $path, int $width, int $height, bool $cover): ?array
     {
         if (! class_exists(Imagick::class) || ! is_file($path)) {
@@ -40,6 +51,10 @@ class ItemFrames
         ];
     }
 
+    /**
+     * Scales an image to the given size on a transparent background.
+     * With cover it is cropped from the middle to fill the size, otherwise it is stretched.
+     */
     public static function fit(GdImage $source, int $width, int $height, bool $cover): GdImage
     {
         $out = imagecreatetruecolor($width, $height);
@@ -63,6 +78,12 @@ class ItemFrames
         return $out;
     }
 
+    /**
+     * Writes every frame of the image as a PNG into the target folder.
+     * Returns the frame delays in hundredths of a second, or null if the image isn't animated.
+     *
+     * @return list<int>|null
+     */
     private function extract(string $path, int $width, int $height, bool $cover, string $target): ?array
     {
         try {

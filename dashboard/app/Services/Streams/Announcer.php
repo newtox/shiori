@@ -27,6 +27,15 @@ class Announcer
         private readonly YouTube $youtube,
     ) {}
 
+    /**
+     * Handles a Twitch stream that went live: marks the streamer as live and posts the announcement
+     * on every server that follows them. With Server Premium, game and title filters are applied.
+     * A stream that was already announced is skipped.
+     *
+     * @param  string  $userId  Twitch user ID.
+     * @param  string  $streamId
+     * @param  string|null  $startedAt  As Twitch sends it. Without it, now is used.
+     */
     public function twitchOnline(string $userId, string $streamId, ?string $startedAt): void
     {
         $source = StreamSource::query()->where('platform', StreamSource::TWITCH)->where('external_id', $userId)->first();
@@ -64,6 +73,10 @@ class Announcer
         }
     }
 
+    /**
+     * Compares all followed Twitch streamers with who is live right now and announces or ends streams
+     * that the webhooks missed.
+     */
     public function syncTwitch(): void
     {
         $sources = StreamSource::query()->where('platform', StreamSource::TWITCH)->has('subscriptions')->get();
@@ -83,6 +96,9 @@ class Announcer
         }
     }
 
+    /**
+     * Checks YouTube streams marked as live and clears the ones that ended. Does nothing without an API key.
+     */
     public function syncYoutube(): void
     {
         $sources = StreamSource::query()->where('platform', StreamSource::YOUTUBE)->whereNotNull('live_item')->get();
@@ -100,6 +116,13 @@ class Announcer
         }
     }
 
+    /**
+     * Handles a Twitch stream that went offline. Every live announcement is marked as ended
+     * and then kept, deleted or edited to show the duration and the VOD link, depending on
+     * the server's setting (or the streamer's own setting with Server Premium).
+     *
+     * @param  string  $userId  Twitch user ID.
+     */
     public function twitchOffline(string $userId): void
     {
         $source = StreamSource::query()->where('platform', StreamSource::TWITCH)->where('external_id', $userId)->first();
@@ -149,6 +172,12 @@ class Announcer
         }
     }
 
+    /**
+     * Handles new entries from a YouTube feed. Entries older than two days are skipped, the rest is
+     * announced as a video, a live stream or an upcoming stream. Videos that already ended are skipped.
+     *
+     * @param  list<array{video: string, channel: string, title: string, published: ?string}>  $entries  As YouTube::parseFeed() returns them.
+     */
     public function youtubeEntries(array $entries): void
     {
         $fresh = array_values(array_filter($entries, fn ($e) => $e['published'] === null
@@ -180,6 +209,16 @@ class Announcer
         }
     }
 
+    /**
+     * Announces a YouTube video or stream on every server that follows the channel and wants this kind.
+     * Upcoming streams are only remembered, so they aren't announced twice once they go live.
+     *
+     * @param  StreamSource  $source
+     * @param  string  $videoId
+     * @param  string  $title
+     * @param  string  $kind  video, live or upcoming.
+     * @param  string|null  $thumbnail
+     */
     public function publishYoutube(StreamSource $source, string $videoId, string $title, string $kind, ?string $thumbnail): void
     {
         $details = [
@@ -226,11 +265,27 @@ class Announcer
         }
     }
 
+    /**
+     * Checks whether a subscription may post. Without Server Premium only the first few subscriptions
+     * of a server do (see StreamSubscription::freeIds()).
+     */
     private function allowed(StreamSubscription $subscription, bool $premium): bool
     {
         return $premium || in_array((int) $subscription->id, StreamSubscription::freeIds($subscription->guild), true);
     }
 
+    /**
+     * Posts the announcement for one subscription, unless it was already posted.
+     * Fills in the message template and mentions the notify role. With Server Premium,
+     * the subscription's own channel, message and role are used instead of the server's.
+     *
+     * @param  StreamSubscription  $subscription
+     * @param  StreamSource  $source
+     * @param  string  $itemId  Twitch stream ID or YouTube video ID.
+     * @param  string  $kind  live or video.
+     * @param  array{title: string, game: string, url: string, image: ?string, color: int, footer: string, started: mixed}  $details
+     * @param  bool  $premium
+     */
     private function announce(StreamSubscription $subscription, StreamSource $source, string $itemId, string $kind, array $details, bool $premium): void
     {
         $guild = Guild::find($subscription->guild);
@@ -282,11 +337,19 @@ class Announcer
         ]);
     }
 
+    /**
+     * Escapes Discord markdown characters, so a title like *Hello* isn't shown in italics.
+     */
     private function escapeMarkdown(?string $text): string
     {
         return preg_replace('/([\\\\*_~`|\[\]])/', '\\\\$1', (string) $text);
     }
 
+    /**
+     * @param  StreamSource  $source
+     * @param  array{title: string, game: string, url: string, image: ?string, color: int, footer: string, started: mixed}  $details
+     * @return array<string, mixed>
+     */
     private function embed(StreamSource $source, array $details): array
     {
         return array_filter([
@@ -301,6 +364,12 @@ class Announcer
         ]);
     }
 
+    /**
+     * Builds the embed that replaces a Twitch announcement when the stream ended,
+     * with the duration and a link to the VOD if there is one.
+     *
+     * @return array<string, mixed>
+     */
     private function endedEmbed(StreamSource $source, ?Carbon $since, ?string $vod, string $locale): array
     {
         $minutes = $since ? (int) $since->diffInMinutes(now(), true) : null;

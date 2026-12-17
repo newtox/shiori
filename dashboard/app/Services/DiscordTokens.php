@@ -10,6 +10,12 @@ class DiscordTokens
 {
     public function __construct(private readonly Discord $discord) {}
 
+    /**
+     * Saves a Discord OAuth token. A missing refresh token keeps the old one.
+     *
+     * @param  DashboardUser  $user
+     * @param  array{access_token: string, refresh_token?: string, expires_in?: int}  $token  As Discord returns it.
+     */
     public function store(DashboardUser $user, array $token): void
     {
         $user->forceFill([
@@ -19,6 +25,12 @@ class DiscordTokens
         ])->save();
     }
 
+    /**
+     * Returns a valid Discord access token for the user and refreshes it if it expires within an hour.
+     * A lock makes sure parallel requests refresh it only once.
+     *
+     * @throws MissingDiscordToken if the user has to log in again
+     */
     public function accessToken(DashboardUser $user): string
     {
         if (! $user->discord_access_token) {
@@ -54,6 +66,9 @@ class DiscordTokens
         });
     }
 
+    /**
+     * Removes the user's Discord tokens, so they have to log in again.
+     */
     public function forget(DashboardUser $user): void
     {
         $user->forceFill([
