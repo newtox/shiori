@@ -42,6 +42,10 @@ Both share the same MySQL database. Whatever you change in the dashboard (welcom
 - **Server Premium**, a Discord subscription for one server: more streamers, a custom channel, message and ping role per streamer, game and title filters, a separate choice per streamer for what happens to the notification when the stream ends, 100 server tags instead of 20, and an own profile picture, banner, bio and name style (font, effect and up to five colours) for Shiori on that server. Discord only offers name styles officially with Nitro, so they may stop working
 - **Exclusive items**: backgrounds, frames and bars that are only sold in the Discord store, purely cosmetic
 
+## Usage
+
+Shiori uses slash commands. Type `/` in Discord to see all of them, for example `/ping` to check whether the bot is online, `/profile` for your profile card or `/tag show` to use a tag.
+
 ## How it works
 
 On every push to `main`, a GitHub Action runs the dashboard tests and then builds two Docker images, one for the bot and one for the dashboard, and publishes them to the GitHub Container Registry. The server runs the bot, the dashboard and a scheduler from these images. Both share one MySQL database; secrets are never part of the images.
@@ -129,10 +133,6 @@ Actions in the dashboard are handed to the bot and carried out within a few seco
 - What happens to a Twitch notification when the stream ends (keep it, add the duration and VOD link, or delete it) is set for the whole server on the Streams page. With Server Premium, each streamer can have its own choice.
 - The live role uses Discord's presence updates to see who is streaming.
 
-## Usage
-
-Shiori uses slash commands. Type `/` in Discord to see all of them, for example `/ping` to check whether the bot is online, `/profile` for your profile card or `/tag show` to use a tag.
-
 ## Code structure
 
 The bot lives in `bot/lib`:
@@ -160,15 +160,23 @@ Every Dart file is ordered the same way: imports, then constants and top-level v
 
 ## Contributing
 
-- Fork the repository.
-- Create a branch: `git checkout -b feature/your-feature-name`
-- Commit your changes: `git commit -m 'Add your feature'`
-- Push the branch: `git push origin feature/your-feature-name`
-- Open a pull request.
+Bug reports and ideas are welcome as issues. If you want to change something yourself:
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m 'Add your feature'`
+4. Push the branch: `git push origin feature/your-feature`
+5. Open a pull request
+
+For bigger changes, please open an issue first so we can talk about it.
 
 ## License
 
-This project is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license. By contributing, you agree that your contributions are licensed under the same terms.
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)** License.
+
+- **License**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+By contributing, you agree that your contributions will be licensed under the same license.
 
 ## Contact
 
