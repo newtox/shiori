@@ -6,6 +6,7 @@ use App\Services\Discord;
 use App\Services\GuildAccess;
 use App\Support\Accent;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The bot calls the dashboard by its internal address, and links in the messages it sends
+        // on the bot's behalf must still point to the public one.
+        if (config('app.url')) {
+            URL::forceRootUrl(config('app.url'));
+        }
+
         View::composer(['components.layouts.app', 'home'], function ($view) {
             $view->with([
                 'palette' => Accent::forUser(Auth::user()),

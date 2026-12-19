@@ -62,6 +62,7 @@ class OwnerMessenger
      * Saves a user's reply and forwards it to the owner as a direct message, translated into the owner's
      * bot language, with a button to answer and a link to the conversation in the dashboard.
      * The reply is kept even if the owner can't be reached, so it still shows up in the dashboard.
+     * A failed forward is logged.
      */
     public function receive(string $userId, string $userName, string $text): OwnerMessage
     {
@@ -81,7 +82,7 @@ class OwnerMessenger
         rescue(fn () => $this->discord->sendDirectMessage(
             $ownerId,
             $this->ownerPayload($userId, $userName, $text, $translation, $locale, $this->color($ownerId)),
-        ), report: false);
+        ));
 
         return $message;
     }

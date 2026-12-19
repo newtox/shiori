@@ -78,7 +78,8 @@ class OwnerMessagesTest extends TestCase
             $headers['X-Shiori-Signature'] = hash_hmac('sha256', $body, $secret);
         }
 
-        return $this->call('POST', '/internal/messages', [], [], [], $this->transformHeadersToServerVars($headers), $body);
+        // Like in the stack: the bot reaches the dashboard by its internal address.
+        return $this->call('POST', 'http://shiori-dashboard:8080/internal/messages', [], [], [], $this->transformHeadersToServerVars($headers), $body);
     }
 
     public function test_only_the_owner_can_open_it(): void
@@ -231,7 +232,7 @@ class OwnerMessagesTest extends TestCase
         $this->assertSame(0x7289DA, $message['embeds'][0]['color']);
         $this->assertSame('[DE] Hi back', $message['embeds'][0]['description']);
         $this->assertSame('owner_answer:'.self::USER, $message['components'][0]['components'][0]['custom_id']);
-        $this->assertSame(route('owner.messages.show', self::USER), $message['components'][0]['components'][1]['url']);
+        $this->assertSame(config('app.url').'/owner/messages/'.self::USER, $message['components'][0]['components'][1]['url']);
     }
 
     public function test_replies_are_limited_and_blocked_users_cannot_reply(): void
