@@ -8,12 +8,16 @@ import 'package:yaml/yaml.dart';
 
 final Map<String, bool> cached = {};
 
+// The language file doesn't change while the bot runs, so it's parsed once instead of for every text.
+YamlMap? _languages;
+
 /// Looks up a text in the language file, falling back to English.
 Future<String> _translation(String language, String key) async {
-  final yamlFile = File('${Directory.current.path}/lib/utils/languages.yaml');
-  final yamlContent = loadYaml(await yamlFile.readAsString());
+  final languages = _languages ??= loadYaml(await File(
+          '${Directory.current.path}/lib/utils/languages.yaml')
+      .readAsString()) as YamlMap;
 
-  return yamlContent[language]?[key] ?? yamlContent['en_us'][key] ?? '';
+  return languages[language]?[key] ?? languages['en_us'][key] ?? '';
 }
 
 /// Creates the server's settings row if it doesn't exist yet. Servers already checked are remembered.

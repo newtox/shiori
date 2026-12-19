@@ -875,14 +875,18 @@ final _message = ChatCommand(
     }
 
     final name = target.globalName ?? target.username;
+    // Both texts at once, because Discord only waits 3 seconds for the modal.
+    final [title, label] = await Future.wait([
+      localized(user, 'system_message_modal', {'&user': name}),
+      getString(user, 'system_message_label'),
+    ]);
     final modal = await (context as InteractionChatContext).getModal(
-      title: modalTitle(
-          await localized(user, 'system_message_modal', {'&user': name})),
+      title: modalTitle(title),
       components: [
         TextInputBuilder(
           customId: 'text',
           style: TextInputStyle.paragraph,
-          label: await getString(user, 'system_message_label'),
+          label: label,
           maxLength: ownerMessageMaxLength,
           isRequired: true,
         ),

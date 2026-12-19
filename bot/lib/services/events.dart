@@ -36,7 +36,7 @@ import 'package:shiori/utils/database.dart';
 import 'package:shiori/utils/functions.dart';
 import 'package:shiori/utils/reply.dart';
 
-const _modalCommands = {'tag create', 'tag edit', 'system eval'};
+const _modalCommands = {'tag create', 'tag edit', 'system eval', 'system message'};
 
 const _joinColor = '#57f287';
 

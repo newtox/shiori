@@ -99,20 +99,23 @@ void setupOwnerMessageHandlers(NyxxGateway client) {
 
     try {
       if (customId == _replyButton) {
-        await interaction.respondModal(ownerMessageModal(
-          _replyButton,
-          await getUserString(user.id, 'owner_reply_modal'),
-          await getUserString(user.id, 'owner_reply_label'),
-        ));
+        // Both texts at once, because Discord only waits 3 seconds for the modal.
+        final [title, label] = await Future.wait([
+          getUserString(user.id, 'owner_reply_modal'),
+          getUserString(user.id, 'owner_reply_label'),
+        ]);
+        await interaction.respondModal(
+            ownerMessageModal(_replyButton, title, label));
       } else if (customId.startsWith(_answerPrefix) && user.id == ownerId) {
         final target = await client.users
             .get(Snowflake.parse(customId.substring(_answerPrefix.length)));
-        await interaction.respondModal(ownerMessageModal(
-          customId,
-          await localized(user, 'system_message_modal',
+        final [title, label] = await Future.wait([
+          localized(user, 'system_message_modal',
               {'&user': target.globalName ?? target.username}),
-          await getString(user, 'system_message_label'),
-        ));
+          getString(user, 'system_message_label'),
+        ]);
+        await interaction.respondModal(
+            ownerMessageModal(customId, title, label));
       }
     } catch (e) {
       print('Error in owner message button $customId: $e');
