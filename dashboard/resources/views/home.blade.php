@@ -60,7 +60,7 @@
                 @if ($botAvatar)
                     <img src="{{ str_replace('size=128', 'size=512', $botAvatar) }}" alt="" class="size-72 rounded-full border border-white/10">
                 @else
-                    <div class="grid size-72 place-items-center rounded-full bg-accent font-display text-9xl font-bold text-on-accent">t</div>
+                    <div class="grid size-72 place-items-center rounded-full bg-accent font-display text-9xl font-bold text-on-accent">s</div>
                 @endif
             </div>
         </div>

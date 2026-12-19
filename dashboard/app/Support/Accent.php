@@ -43,6 +43,17 @@ class Accent
     }
 
     /**
+     * Builds Shiori's fallback icon, an "s" on a circle in the accent color, as a data URI.
+     * Used as favicon when Discord can't deliver the bot's avatar.
+     *
+     * @param  array{accent: string, on: string, fg: string}  $palette  From palette() or forUser().
+     */
+    public static function icon(array $palette): string
+    {
+        return 'data:image/svg+xml,'.rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="'.$palette['accent'].'"/><text x="32" y="44" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="700" fill="'.$palette['on'].'">s</text></svg>');
+    }
+
+    /**
      * Turns a hex color into lowercase six-digit form (#abc becomes #aabbcc).
      * Invalid colors fall back to DEFAULT.
      */

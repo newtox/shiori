@@ -31,5 +31,12 @@ class AppServiceProvider extends ServiceProvider
                 'botAvatar' => app(Discord::class)->botAvatarUrl(),
             ]);
         });
+        // Error pages may render while the database or Discord is down, so they fall back instead of failing again.
+        View::composer('components.layouts.error', function ($view) {
+            $view->with([
+                'palette' => rescue(fn () => Accent::forUser(Auth::user()), Accent::palette(Accent::DEFAULT), report: false),
+                'botAvatar' => rescue(fn () => app(Discord::class)->botAvatarUrl(), null, report: false),
+            ]);
+        });
     }
 }
