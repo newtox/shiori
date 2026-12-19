@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ErrorPagesTest extends TestCase
@@ -20,6 +21,17 @@ class ErrorPagesTest extends TestCase
         foreach ([403, 419, 429, 500, 503] as $code) {
             $html = view('errors.'.$code)->render();
             $this->assertStringContainsString(__('errors.'.$code.'_title'), $html);
+        }
+    }
+
+    public function test_codes_without_their_own_page_still_get_the_shiori_design(): void
+    {
+        Route::get('/fails/{code}', fn (int $code) => abort($code));
+
+        foreach ([400 => '4xx', 401 => '4xx', 402 => '4xx', 405 => '4xx', 422 => '4xx', 502 => '500', 504 => '500'] as $code => $texts) {
+            $this->get('/fails/'.$code)->assertStatus($code)
+                ->assertSee('<title>'.$code.' · Shiori</title>', false)
+                ->assertSee(__('errors.'.$texts.'_title'), false);
         }
     }
 

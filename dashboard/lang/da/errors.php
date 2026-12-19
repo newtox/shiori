@@ -11,6 +11,8 @@ return [
     '419_text' => 'Siden var åben for længe. Genindlæs den, og prøv igen.',
     '429_title' => 'For mange forespørgsler',
     '429_text' => 'Vent et øjeblik, og prøv så igen.',
+    '4xx_title' => 'Det virkede ikke',
+    '4xx_text' => 'Forespørgslen kunne ikke behandles. Gå tilbage og prøv igen.',
     '500_title' => 'Noget gik galt',
     '500_text' => 'Dashboardet stødte på en fejl. Prøv igen om lidt.',
     '503_title' => 'Vedligeholdelse',

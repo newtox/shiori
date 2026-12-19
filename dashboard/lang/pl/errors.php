@@ -11,6 +11,8 @@ return [
     '419_text' => 'Strona była otwarta zbyt długo. Odśwież ją i spróbuj ponownie.',
     '429_title' => 'Zbyt wiele żądań',
     '429_text' => 'Poczekaj chwilę i spróbuj ponownie.',
+    '4xx_title' => 'Nie udało się',
+    '4xx_text' => 'Nie udało się przetworzyć żądania. Wróć i spróbuj ponownie.',
     '500_title' => 'Coś poszło nie tak',
     '500_text' => 'Panel napotkał błąd. Spróbuj ponownie za chwilę.',
     '503_title' => 'Konserwacja',

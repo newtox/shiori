@@ -11,6 +11,8 @@ return [
     '419_text' => 'Die Seite war zu lange offen. Lade sie neu und versuch es nochmal.',
     '429_title' => 'Zu viele Anfragen',
     '429_text' => 'Warte kurz und versuch es dann nochmal.',
+    '4xx_title' => 'Das hat nicht geklappt',
+    '4xx_text' => 'Die Anfrage konnte nicht bearbeitet werden. Geh zurück und versuch es nochmal.',
     '500_title' => 'Etwas ist schiefgelaufen',
     '500_text' => 'Im Dashboard ist ein Fehler aufgetreten. Versuch es gleich nochmal.',
     '503_title' => 'Wartungsarbeiten',

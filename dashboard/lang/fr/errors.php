@@ -11,6 +11,8 @@ return [
     '419_text' => 'La page est restée ouverte trop longtemps. Recharge-la et réessaie.',
     '429_title' => 'Trop de requêtes',
     '429_text' => 'Attends un instant, puis réessaie.',
+    '4xx_title' => 'Ça n\'a pas marché',
+    '4xx_text' => 'La demande n\'a pas pu être traitée. Reviens en arrière et réessaie.',
     '500_title' => 'Quelque chose s’est mal passé',
     '500_text' => 'Le dashboard a rencontré une erreur. Réessaie dans un instant.',
     '503_title' => 'Maintenance',

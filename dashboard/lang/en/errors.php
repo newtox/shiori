@@ -11,6 +11,8 @@ return [
     '419_text' => 'The page was open for too long. Reload it and try again.',
     '429_title' => 'Too many requests',
     '429_text' => 'Wait a moment, then try again.',
+    '4xx_title' => 'That didn\'t work',
+    '4xx_text' => 'The request couldn\'t be processed. Go back and try again.',
     '500_title' => 'Something went wrong',
     '500_text' => 'The dashboard ran into an error. Try again in a moment.',
     '503_title' => 'Maintenance',

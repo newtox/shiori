@@ -11,6 +11,8 @@ return [
     '419_text' => 'La pagina è rimasta aperta troppo a lungo. Ricaricala e riprova.',
     '429_title' => 'Troppe richieste',
     '429_text' => 'Aspetta un momento, poi riprova.',
+    '4xx_title' => 'Non ha funzionato',
+    '4xx_text' => 'La richiesta non è stata elaborata. Torna indietro e riprova.',
     '500_title' => 'Qualcosa è andato storto',
     '500_text' => 'La dashboard ha riscontrato un errore. Riprova tra un attimo.',
     '503_title' => 'Manutenzione',

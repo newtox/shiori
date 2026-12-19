@@ -11,6 +11,8 @@ return [
     '419_text' => 'La página estuvo abierta demasiado tiempo. Recárgala y vuelve a intentarlo.',
     '429_title' => 'Demasiadas solicitudes',
     '429_text' => 'Espera un momento y vuelve a intentarlo.',
+    '4xx_title' => 'Eso no funcionó',
+    '4xx_text' => 'No se pudo procesar la solicitud. Vuelve atrás e inténtalo de nuevo.',
     '500_title' => 'Algo salió mal',
     '500_text' => 'El dashboard tuvo un error. Vuelve a intentarlo en un momento.',
     '503_title' => 'Mantenimiento',

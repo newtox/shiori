@@ -11,6 +11,8 @@ return [
     '419_text' => 'Trang đã mở quá lâu. Hãy tải lại và thử lại.',
     '429_title' => 'Quá nhiều yêu cầu',
     '429_text' => 'Hãy đợi một chút rồi thử lại.',
+    '4xx_title' => 'Không thành công',
+    '4xx_text' => 'Không thể xử lý yêu cầu. Hãy quay lại và thử lại.',
     '500_title' => 'Đã xảy ra lỗi',
     '500_text' => 'Bảng điều khiển gặp lỗi. Hãy thử lại sau giây lát.',
     '503_title' => 'Bảo trì',
