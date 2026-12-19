@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppealController;
 use App\Http\Controllers\DiscordAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InfoController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\VerifyController;
 use App\Http\Middleware\EnsureBotOwner;
@@ -87,13 +87,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/info/system', [InfoController::class, 'system'])->name('info.system');
 
     Route::middleware(EnsureBotOwner::class)->group(function () {
-        Route::get('/admin', [AdminController::class, 'overview'])->name('admin');
-        Route::view('/admin/reports', 'admin.reports')->name('admin.reports');
-        Route::view('/admin/backgrounds', 'admin.backgrounds')->name('admin.backgrounds');
-        Route::view('/admin/blacklist', 'admin.blacklist')->name('admin.blacklist');
-        Route::view('/admin/premium', 'admin.premium')->name('admin.premium');
-        Route::view('/admin/users', 'admin.users')->name('admin.users');
-        Route::view('/admin/messages', 'admin.messages')->name('admin.messages');
-        Route::get('/admin/users/{user}', fn (string $user) => view('admin.user', ['userId' => $user]))->whereNumber('user')->name('admin.user');
+        Route::get('/owner', [OwnerController::class, 'overview'])->name('owner');
+        Route::view('/owner/reports', 'owner.reports')->name('owner.reports');
+        Route::view('/owner/backgrounds', 'owner.backgrounds')->name('owner.backgrounds');
+        Route::view('/owner/blacklist', 'owner.blacklist')->name('owner.blacklist');
+        Route::view('/owner/premium', 'owner.premium')->name('owner.premium');
+        Route::view('/owner/users', 'owner.users')->name('owner.users');
+        Route::view('/owner/messages', 'owner.messages')->name('owner.messages');
+        Route::get('/owner/users/{user}', fn (string $user) => view('owner.user', ['userId' => $user]))->whereNumber('user')->name('owner.user');
     });
 });

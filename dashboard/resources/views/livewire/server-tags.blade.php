@@ -51,7 +51,7 @@
             @if ($editingId)
                 <button type="button" wire:click="cancel" class="btn-ghost">{{ __('tags.cancel') }}</button>
             @endif
-            <button type="submit" class="btn-primary">{{ $editingId ? __('admin.save') : __('streams.add') }}</button>
+            <button type="submit" class="btn-primary">{{ $editingId ? __('owner.save') : __('streams.add') }}</button>
         </div>
     </form>
 </div>

@@ -26,7 +26,7 @@ class PremiumGrant extends Model
     }
 
     /**
-     * Checks whether an admin granted premium to the target and the grant is still running.
+     * Checks whether the bot owner granted premium to the target and the grant is still running.
      *
      * @param  string  $type  guild or user.
      * @param  string  $targetId

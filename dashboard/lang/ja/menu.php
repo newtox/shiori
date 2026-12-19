@@ -12,7 +12,7 @@ return [
     'switch' => '言語を変更',
     'shop' => 'ショップ',
     'tags' => 'タグ',
-    'admin' => '管理',
+    'owner' => 'オーナー',
     'server' => 'サーバー',
     'overview' => '概要',
     'group_general' => '一般',

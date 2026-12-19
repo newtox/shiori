@@ -12,7 +12,7 @@ return [
     'switch' => 'Dili değiştir',
     'shop' => 'Mağaza',
     'tags' => 'Tag\'ler',
-    'admin' => 'Yönetim',
+    'owner' => 'Sahip',
     'server' => 'Sunucu',
     'overview' => 'Genel bakış',
     'group_general' => 'Genel',

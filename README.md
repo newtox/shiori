@@ -58,7 +58,7 @@ Shiori is added to servers with the scopes `bot` and `applications.commands` and
 
 ### Premium and votes
 
-- Server Premium is a Discord guild subscription. Whoever buys it picks the server in Discord, and Server Premium applies to that server. The bot owner can also give Server Premium on the **Premium** page of the administration, without an end date or until a chosen day.
+- Server Premium is a Discord guild subscription. Whoever buys it picks the server in Discord, and Server Premium applies to that server. The bot owner can also give Server Premium on the **Premium** page of the owner area, without an end date or until a chosen day.
 - Exclusive shop items are sold in the Discord store and can't be bought with credits. The dashboard and `/shop` link to the store, and Shiori gives the item to the buyer as soon as Discord reports the purchase.
 - Voting on Top.gg gives credits (200 by default, doubled on weekends). `/vote` links to the vote page and shows when a user can vote again.
 - With `TOPGG_TOKEN` set, Shiori sends her slash commands to the Top.gg commands tab after every start and her server count every 30 minutes. `/system` stays off that list.
@@ -83,15 +83,15 @@ Messages for the whole server (ticket and verify buttons, ticket logs, raid alar
 
 ### Blacklist
 
-The bot owner manages the blacklist on the dashboard's administration page. Blocked users get an error for every command, earn no XP, cannot open tickets and cannot log in to the dashboard. Shiori leaves blocked servers right away and whenever she is invited again. The bot reloads the list once a minute.
+The bot owner manages the blacklist on the dashboard's owner page. Blocked users get an error for every command, earn no XP, cannot open tickets and cannot log in to the dashboard. Shiori leaves blocked servers right away and whenever she is invited again. The bot reloads the list once a minute.
 
 ### Credits and items
 
-The bot owner can add or remove credits and give or take away shop items, in Discord with `/system credits`, `/system give-item` and `/system take-item` or on the dashboard's administration page under **Users**, where you pick someone from the list or search by name or Discord ID. The balance never drops below 0; items that are taken away are unequipped. Retired and exclusive items can be given too. Every change shows up in the user's `/credits` history. `/system active-users` and that list show the users who run the most commands.
+The bot owner can add or remove credits and give or take away shop items, in Discord with `/system credits`, `/system give-item` and `/system take-item` or on the dashboard's owner page under **Users**, where you pick someone from the list or search by name or Discord ID. The balance never drops below 0; items that are taken away are unequipped. Retired and exclusive items can be given too. Every change shows up in the user's `/credits` history. `/system active-users` and that list show the users who run the most commands.
 
 ### Messages to users
 
-The bot owner can send users a direct message from Shiori, in Discord with `/system message` or on the dashboard's administration page under **Messages**. In Discord you pick the user with @ or paste their ID, then write the text in a window that allows several lines. On the dashboard you search by name, like for event invites, or paste a Discord ID, and can send to up to 25 users at once. A user's page also has a button that opens the form with them already added. Both send the same embed: the title and the note that replies don't arrive are in the language the user picked for Shiori, and there is a button to the support server if `SUPPORT_INVITE` is set. Users whose DMs are closed or who share no server with Shiori are reported back.
+The bot owner can send users a direct message from Shiori, in Discord with `/system message` or on the dashboard's owner page under **Messages**. In Discord you pick the user with @ or paste their ID, then write the text in a window that allows several lines. On the dashboard you search by name, like for event invites, or paste a Discord ID, and can send to up to 25 users at once. A user's page also has a button that opens the form with them already added. Both send the same embed: the title and the note that replies don't arrive are in the language the user picked for Shiori, and there is a button to the support server if `SUPPORT_INVITE` is set. Users whose DMs are closed or who share no server with Shiori are reported back.
 
 ### Moderation
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\AdminBlacklist;
+use App\Livewire\OwnerBlacklist;
 use App\Models\BlacklistEntry;
 use App\Models\DashboardUser;
 use App\Services\GuildAccess;
@@ -55,16 +55,16 @@ class BlacklistTest extends TestCase
     {
         $this->login(self::OWNER);
 
-        Livewire::test(AdminBlacklist::class)
+        Livewire::test(OwnerBlacklist::class)
             ->set('target', '123456789012345678')
             ->set('reason', 'Spam')
             ->call('add')
             ->assertHasNoErrors()
-            ->assertSet('notice', __('admin.blacklist_added'))
+            ->assertSet('notice', __('owner.blacklist_added'))
             ->set('type', 'guild')
             ->set('target', self::GUILD)
             ->call('add')
-            ->assertSet('notice', __('admin.blacklist_added_left'))
+            ->assertSet('notice', __('owner.blacklist_added_left'))
             ->assertSee('Spam')
             ->set('type', 'user')
             ->set('target', 'abc')
@@ -81,7 +81,7 @@ class BlacklistTest extends TestCase
         $ids = array_column(app(GuildAccess::class)->manageableGuilds(auth()->user(), true), 'id');
         $this->assertSame(['222222222222222222'], $ids);
 
-        Livewire::test(AdminBlacklist::class)->call('remove', BlacklistEntry::where('guild', self::GUILD)->value('id'));
+        Livewire::test(OwnerBlacklist::class)->call('remove', BlacklistEntry::where('guild', self::GUILD)->value('id'));
         $this->assertFalse(BlacklistEntry::where('guild', self::GUILD)->exists());
     }
 
@@ -89,7 +89,7 @@ class BlacklistTest extends TestCase
     {
         $this->login('123456789012345678', 'someone');
 
-        Livewire::test(AdminBlacklist::class)->assertForbidden();
+        Livewire::test(OwnerBlacklist::class)->assertForbidden();
     }
 
     public function test_blocked_users_are_logged_out(): void

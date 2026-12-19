@@ -265,7 +265,7 @@ Future<void> equipItem(ChatContext context, String type, String name) async {
   }
 }
 
-/// Autocomplete choices for all shop items, for the admin commands.
+/// Autocomplete choices for all shop items, for the owner commands.
 Future<Iterable<CommandOptionChoiceBuilder<String>>> allItemChoices(
   AutocompleteContext context,
 ) async {

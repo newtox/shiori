@@ -12,7 +12,7 @@ return [
     'switch' => 'भाषा बदलें',
     'shop' => 'दुकान',
     'tags' => 'टैग',
-    'admin' => 'एडमिन',
+    'owner' => 'ओनर',
     'server' => 'सर्वर',
     'overview' => 'अवलोकन',
     'group_general' => 'सामान्य',

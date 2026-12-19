@@ -242,7 +242,7 @@ class AutoModTest extends TestCase
             ->set('automodSpam', true)
             ->set('automodPresets', ['1', '3'])
             ->set('automodPresetsAllow', 'heck')
-            ->set('automodProfileWords', 'admin')
+            ->set('automodProfileWords', 'owner')
             ->set('automodExemptChannels', ['11'])
             ->set('automodMessage', 'Bitte nicht.')
             ->call('save')

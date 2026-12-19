@@ -157,7 +157,7 @@ class AutoSetupTest extends TestCase
         $this->assertSame('30', $row->link_exempt_roles);
         $this->assertTrue($row->automod_spam);
         $this->assertContains('free nitro', explode("\n", $row->automod_words));
-        $this->assertContains('admin', explode("\n", $row->automod_profile_words));
+        $this->assertContains('owner', explode("\n", $row->automod_profile_words));
         $this->assertSame([1, 3, 6], array_column($this->automod, 'trigger_type'));
         $this->assertContains(['ok' => true, 'text' => __('setup.step_automod')], $steps);
 

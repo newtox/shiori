@@ -12,7 +12,7 @@ return [
     'switch' => 'Changer de langue',
     'shop' => 'Boutique',
     'tags' => 'Tags',
-    'admin' => 'Admin',
+    'owner' => 'Propriétaire',
     'server' => 'Serveur',
     'overview' => 'Vue d\'ensemble',
     'group_general' => 'Général',

@@ -12,7 +12,7 @@ return [
     'switch' => '切換語言',
     'shop' => '商店',
     'tags' => '標籤',
-    'admin' => '管理',
+    'owner' => '擁有者',
     'server' => '伺服器',
     'overview' => '概覽',
     'group_general' => '常規',

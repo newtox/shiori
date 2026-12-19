@@ -46,7 +46,7 @@
     <div>
         <h3 class="mb-2 font-semibold text-dc-header">{{ __('credits.history') }}</h3>
         @if ($overview['history']->isEmpty())
-            <p class="text-sm text-dc-muted">{{ __('admin.users_no_history') }}</p>
+            <p class="text-sm text-dc-muted">{{ __('owner.users_no_history') }}</p>
         @else
             <ul class="divide-y divide-black/25 overflow-hidden rounded-lg bg-dc-900">
                 @foreach ($overview['history'] as $entry)
@@ -54,7 +54,7 @@
                         <span @class(['w-16 shrink-0 font-mono tabular-nums sm:w-24', 'text-accent-fg' => $entry->amount >= 0, 'text-dc-red' => $entry->amount < 0])>
                             {{ ($entry->amount >= 0 ? '+' : '−').number_format(abs($entry->amount), 0, '', "\u{00A0}") }}
                         </span>
-                        <span class="min-w-0 flex-1 truncate">{{ \Illuminate\Support\Facades\Lang::has('admin.reason_'.$entry->reason) ? __('admin.reason_'.$entry->reason) : $entry->reason }}</span>
+                        <span class="min-w-0 flex-1 truncate">{{ \Illuminate\Support\Facades\Lang::has('owner.reason_'.$entry->reason) ? __('owner.reason_'.$entry->reason) : $entry->reason }}</span>
                         <time class="shrink-0 text-dc-faint" datetime="{{ $entry->created_at?->toIso8601String() }}">{{ $entry->created_at?->diffForHumans() }}</time>
                     </li>
                 @endforeach

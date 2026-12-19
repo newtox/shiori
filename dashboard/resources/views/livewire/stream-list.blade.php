@@ -139,7 +139,7 @@
 
                             <div class="flex justify-end gap-2">
                                 <button type="button" wire:click="cancel" class="btn-ghost">{{ __('tags.cancel') }}</button>
-                                <button type="submit" class="btn-primary">{{ __('admin.save') }}</button>
+                                <button type="submit" class="btn-primary">{{ __('owner.save') }}</button>
                             </div>
                         </form>
                     @endif

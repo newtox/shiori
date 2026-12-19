@@ -12,7 +12,7 @@ return [
     'switch' => '언어 변경',
     'shop' => '상점',
     'tags' => '태그',
-    'admin' => '관리',
+    'owner' => '오너',
     'server' => '서버',
     'overview' => '개요',
     'group_general' => '일반',

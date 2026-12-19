@@ -131,7 +131,7 @@ class Economy
     }
 
     /**
-     * Changes a user's credits as an admin and logs it. Taking away never goes below zero.
+     * Changes a user's credits as the bot owner and logs it. Taking away never goes below zero.
      * Returns the new balance.
      */
     public function adjustCredits(string $userId, int $amount): int
@@ -148,7 +148,7 @@ class Economy
             if ($change !== 0) {
                 $user->credits = $balance + $change;
                 $user->save();
-                CreditTransaction::create(['user' => $userId, 'amount' => $change, 'reason' => 'admin']);
+                CreditTransaction::create(['user' => $userId, 'amount' => $change, 'reason' => 'owner']);
             }
 
             return $balance + $change;

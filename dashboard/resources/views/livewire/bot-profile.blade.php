@@ -113,7 +113,7 @@
 
             <div class="flex flex-wrap items-center justify-end gap-3">
                 <p class="min-w-0 flex-1 basis-56 text-xs text-dc-faint">{{ __('botprofile.rate_hint') }}</p>
-                <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="save,avatar,banner">{{ __('admin.save') }}</button>
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="save,avatar,banner">{{ __('owner.save') }}</button>
             </div>
         </fieldset>
     </form>

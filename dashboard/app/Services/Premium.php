@@ -21,7 +21,7 @@ class Premium
     }
 
     /**
-     * Checks whether a server has Server Premium: listed in the config, granted by an admin or subscribed
+     * Checks whether a server has Server Premium: listed in the config, granted by the bot owner or subscribed
      * in the Discord store. The result is remembered for the rest of the request.
      */
     public function isGuildPremium(string $guildId): bool

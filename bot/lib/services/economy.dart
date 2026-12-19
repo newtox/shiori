@@ -456,7 +456,7 @@ Future<String?> transferCredits(
   return null;
 }
 
-/// Changes a user's credits as an admin. Taking away never goes below zero. Returns the new balance.
+/// Changes a user's credits as the bot owner. Taking away never goes below zero. Returns the new balance.
 Future<int> adjustCredits(
   MySqlConnection connection,
   String userId,
@@ -466,7 +466,7 @@ Future<int> adjustCredits(
   final balance = await getCredits(connection, userId);
   final change = amount < 0 ? -min(balance, -amount) : amount;
   if (change != 0) {
-    await addCredits(connection, userId, change, 'admin');
+    await addCredits(connection, userId, change, 'owner');
   }
   return balance + change;
 }
@@ -502,7 +502,7 @@ Future<bool> takeItem(
   return (removed.affectedRows ?? 0) > 0;
 }
 
-/// All shop items whose name contains the search, for admin autocomplete.
+/// All shop items whose name contains the search, for the owner commands' autocomplete.
 Future<List<(String, String)>> allItems(
   MySqlConnection connection,
   String search,

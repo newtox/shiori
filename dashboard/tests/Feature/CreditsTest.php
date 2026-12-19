@@ -203,14 +203,14 @@ class CreditsTest extends TestCase
         BotUser::forDiscordId(self::ANNA)->forceFill(['commands_used' => 1234])->save();
         BotUser::forDiscordId(self::USER)->forceFill(['commands_used' => 7])->save();
 
-        $this->get(route('admin.users'))->assertForbidden();
+        $this->get(route('owner.users'))->assertForbidden();
 
         config(['shiori.owner_id' => self::USER]);
-        $this->get(route('admin.users'))->assertOk()
-            ->assertSee(__('admin.active_title'))
-            ->assertSee(route('admin.user', self::ANNA))
+        $this->get(route('owner.users'))->assertOk()
+            ->assertSee(__('owner.active_title'))
+            ->assertSee(route('owner.user', self::ANNA))
             ->assertSeeInOrder(['Anna', "1\u{00A0}234", 'Newtox'])
-            ->assertSee(__('admin.active_total', ['count' => "1\u{00A0}241", 'users' => 2]));
+            ->assertSee(__('owner.active_total', ['count' => "1\u{00A0}241", 'users' => 2]));
     }
 
     public function test_guests_from_the_start_page_return_to_the_shop_after_login(): void

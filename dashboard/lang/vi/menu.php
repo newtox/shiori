@@ -12,7 +12,7 @@ return [
     'switch' => 'Đổi ngôn ngữ',
     'shop' => 'Cửa hàng',
     'tags' => 'Tag',
-    'admin' => 'Quản trị',
+    'owner' => 'Chủ sở hữu',
     'server' => 'Máy chủ',
     'overview' => 'Tổng quan',
     'group_general' => 'Chung',

@@ -12,7 +12,7 @@ class Navigation
 
     public const INFO_ROUTES = ['info', 'info.*'];
 
-    public const ADMIN_ROUTES = ['admin', 'admin.*'];
+    public const OWNER_ROUTES = ['owner', 'owner.*'];
 
     /**
      * Builds the sidebar for a server. Users who can't manage it only see the pages they have rights for,
@@ -86,21 +86,21 @@ class Navigation
     /**
      * @return list<array{key: string, label: string, items: list<array{url: string, icon: string, label: string, active: bool}>, collapsible: bool, active: bool}>
      */
-    public static function forAdmin(): array
+    public static function forOwner(): array
     {
-        return [self::group('admin', __('menu.admin'), [
-            self::item(route('admin'), 'servers', __('menu.overview'), request()->routeIs('admin')),
-            self::item(route('admin.reports'), 'alert', __('admin.reports_title'), request()->routeIs('admin.reports')),
-            self::item(route('admin.backgrounds'), 'card', __('admin.backgrounds_title'), request()->routeIs('admin.backgrounds')),
-            self::item(route('admin.users'), 'users', __('admin.users_page_title'), request()->routeIs('admin.users', 'admin.user')),
-            self::item(route('admin.messages'), 'mail', __('admin.messages_title'), request()->routeIs('admin.messages')),
-            self::item(route('admin.blacklist'), 'lock', __('admin.blacklist_title'), request()->routeIs('admin.blacklist')),
-            self::item(route('admin.premium'), 'sparkles', __('admin.premium_title'), request()->routeIs('admin.premium')),
+        return [self::group('owner', __('menu.owner'), [
+            self::item(route('owner'), 'servers', __('menu.overview'), request()->routeIs('owner')),
+            self::item(route('owner.reports'), 'alert', __('owner.reports_title'), request()->routeIs('owner.reports')),
+            self::item(route('owner.backgrounds'), 'card', __('owner.backgrounds_title'), request()->routeIs('owner.backgrounds')),
+            self::item(route('owner.users'), 'users', __('owner.users_page_title'), request()->routeIs('owner.users', 'owner.user')),
+            self::item(route('owner.messages'), 'mail', __('owner.messages_title'), request()->routeIs('owner.messages')),
+            self::item(route('owner.blacklist'), 'lock', __('owner.blacklist_title'), request()->routeIs('owner.blacklist')),
+            self::item(route('owner.premium'), 'sparkles', __('owner.premium_title'), request()->routeIs('owner.premium')),
         ], collapsible: false)];
     }
 
     /**
-     * Builds the top menu. The admin entry is only shown to the bot owner.
+     * Builds the top menu. The owner entry is only shown to the bot owner.
      *
      * @return list<array{url: string, icon: string, label: string, active: bool}>
      */
@@ -111,7 +111,7 @@ class Navigation
             self::item(route('profile'), 'profile', __('menu.account'), request()->routeIs(...self::USER_ROUTES)),
             self::item(route('info'), 'info', __('menu.info'), request()->routeIs(...self::INFO_ROUTES)),
             EnsureBotOwner::check(Auth::id())
-                ? self::item(route('admin'), 'shield', __('menu.admin'), request()->routeIs(...self::ADMIN_ROUTES))
+                ? self::item(route('owner'), 'shield', __('menu.owner'), request()->routeIs(...self::OWNER_ROUTES))
                 : null,
         ]);
     }
