@@ -875,10 +875,9 @@ final _message = ChatCommand(
     }
 
     final name = target.globalName ?? target.username;
-    final title = await localized(user, 'system_message_modal', {'&user': name});
-    // Discord rejects modal titles longer than 45 characters.
     final modal = await (context as InteractionChatContext).getModal(
-      title: title.length > 45 ? '${title.substring(0, 44)}…' : title,
+      title: modalTitle(
+          await localized(user, 'system_message_modal', {'&user': name})),
       components: [
         TextInputBuilder(
           customId: 'text',
@@ -891,14 +890,14 @@ final _message = ChatCommand(
     );
     await modal.acknowledge(level: ResponseLevel.hint);
 
-    final sent =
-        await sendOwnerMessage(context.client, target.id, modal['text'] ?? '');
-    if (sent) {
-      await replySuccess(modal, 'system_message_sent',
-          replace: {'&user': target.mention}, level: ResponseLevel.hint);
+    final result = await passOwnerMessage(
+        toOwner: false, userId: target.id, text: modal['text'] ?? '');
+    final replace = {'&user': target.mention};
+    if (result == MessageResult.delivered) {
+      await replySuccess(modal, ownerResultKey(result),
+          replace: replace, level: ResponseLevel.hint);
     } else {
-      await replyError(modal, 'system_message_failed',
-          replace: {'&user': target.mention});
+      await replyError(modal, ownerResultKey(result), replace: replace);
     }
   },
 );

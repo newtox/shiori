@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BlacklistEntry;
 use App\Models\BotUser;
+use App\Models\OwnerMessage;
 use App\Models\PremiumGrant;
 use App\Models\ShopItem;
 use App\Models\TagReport;
@@ -21,6 +22,7 @@ class OwnerController extends Controller
         $blockedUsers = BlacklistEntry::query()->whereNotNull('user')->count();
         $blockedGuilds = BlacklistEntry::query()->whereNotNull('guild')->count();
         $premium = PremiumGrant::query()->active()->count();
+        $unread = OwnerMessage::query()->unread()->count();
 
         return view('owner.overview', [
             'stats' => [
@@ -50,7 +52,8 @@ class OwnerController extends Controller
                     'icon' => 'mail',
                     'title' => __('owner.messages_title'),
                     'description' => __('owner.messages_description'),
-                    'badge' => __('owner.messages_badge'),
+                    'badge' => $unread > 0 ? __('owner.messages_unread', ['count' => $unread]) : __('owner.messages_badge'),
+                    'alert' => $unread > 0,
                 ],
                 [
                     'route' => 'owner.backgrounds',

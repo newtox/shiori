@@ -93,7 +93,7 @@ class Navigation
             self::item(route('owner.reports'), 'alert', __('owner.reports_title'), request()->routeIs('owner.reports')),
             self::item(route('owner.backgrounds'), 'card', __('owner.backgrounds_title'), request()->routeIs('owner.backgrounds')),
             self::item(route('owner.users'), 'users', __('owner.users_page_title'), request()->routeIs('owner.users', 'owner.user')),
-            self::item(route('owner.messages'), 'mail', __('owner.messages_title'), request()->routeIs('owner.messages')),
+            self::item(route('owner.messages'), 'mail', __('owner.messages_title'), request()->routeIs('owner.messages', 'owner.messages.show')),
             self::item(route('owner.blacklist'), 'lock', __('owner.blacklist_title'), request()->routeIs('owner.blacklist')),
             self::item(route('owner.premium'), 'sparkles', __('owner.premium_title'), request()->routeIs('owner.premium')),
         ], collapsible: false)];

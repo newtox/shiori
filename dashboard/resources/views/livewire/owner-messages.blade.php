@@ -1,3 +1,4 @@
+<div class="space-y-6" wire:poll.30s>
 <form novalidate wire:submit="send" class="card space-y-5">
     @if ($notice)
         <p class="rounded-lg border-l-4 border-accent bg-dc-900 px-4 py-3 text-sm" role="status">{{ $notice }}</p>
@@ -51,9 +52,44 @@
                   placeholder="{{ __('owner.messages_text_placeholder') }}" class="input resize-y"></textarea>
         @error('text') <p class="mt-2 text-sm text-dc-red">{{ $message }}</p> @enderror
         <p class="mt-2 text-xs text-dc-faint">{{ __('owner.messages_text_hint') }}</p>
+        @unless ($translates)
+            <p class="mt-1 text-xs text-dc-faint">{{ __('owner.messages_translation_off') }}</p>
+        @endunless
     </div>
 
     <div class="flex justify-end">
         <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="send">{{ __('owner.messages_send') }}</button>
     </div>
 </form>
+
+<section class="space-y-3">
+    <h2 class="text-lg font-semibold text-dc-header">{{ __('owner.messages_conversations') }}</h2>
+    @if ($conversations === [])
+        <div class="card text-center text-dc-muted">{{ __('owner.messages_conversations_empty') }}</div>
+    @else
+        <ul class="divide-y divide-black/25 overflow-hidden rounded-xl bg-dc-800">
+            @foreach ($conversations as $conversation)
+                @php($last = $conversation['last'])
+                <li wire:key="conversation-{{ $conversation['user']['id'] }}">
+                    <a href="{{ route('owner.messages.show', $conversation['user']['id']) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-dc-700">
+                        <img src="{{ $conversation['user']['avatar'] }}" alt="" class="size-9 shrink-0 rounded-full" loading="lazy">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate font-medium text-dc-header">{{ $conversation['user']['name'] }}</p>
+                            <p class="truncate text-sm text-dc-muted">
+                                @if ($last->from_owner)<span class="text-dc-faint">{{ __('owner.messages_you') }}:</span>@endif
+                                {{ $last->from_owner ? $last->content : ($last->translation ?? $last->content) }}
+                            </p>
+                        </div>
+                        <div class="flex shrink-0 flex-col items-end gap-1">
+                            <span class="text-xs text-dc-faint">{{ \App\Support\Timezone::format($last->created_at) }}</span>
+                            @if ($conversation['unread'] > 0)
+                                <span class="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-on-accent">{{ __('owner.messages_unread', ['count' => $conversation['unread']]) }}</span>
+                            @endif
+                        </div>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</section>
+</div>

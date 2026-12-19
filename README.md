@@ -91,7 +91,11 @@ The bot owner can add or remove credits and give or take away shop items, in Dis
 
 ### Messages to users
 
-The bot owner can send users a direct message from Shiori, in Discord with `/system message` or on the dashboard's owner page under **Messages**. In Discord you pick the user with @ or paste their ID, then write the text in a window that allows several lines. On the dashboard you search by name, like for event invites, or paste a Discord ID, and can send to up to 25 users at once. A user's page also has a button that opens the form with them already added. Both send the same embed: the title and the note that replies don't arrive are in the language the user picked for Shiori, and there is a button to the support server if `SUPPORT_INVITE` is set. Users whose DMs are closed or who share no server with Shiori are reported back.
+The bot owner can send users a direct message from Shiori, in Discord with `/system message` or on the dashboard's owner page under **Messages**. In Discord you pick the user with @ or paste their ID, then write the text in a window that allows several lines. On the dashboard you search by name, like for event invites, or paste a Discord ID, and can send to up to 25 users at once. A user's page also has a button that opens the form with them already added. Messages can be up to 2,000 characters long.
+
+Both ways go through the dashboard, so the messages look the same. With `DEEPL_API_KEY` set (a free DeepL API key is enough), a message in another language than the one the user picked for Shiori is translated: the embed shows the translation first and the original below it. Everything else in the embed, like the title and the buttons, is in the user's language too. Without a key, or if DeepL doesn't offer the language, the original arrives alone. Users whose DMs are closed or who share no server with Shiori are reported back.
+
+Users answer with the **Reply** button under the message, up to 5 replies an hour, and only after the owner wrote to them. The reply reaches the owner as a direct message, translated into the owner's language, with a button to answer right away and a link to the conversation. On the **Messages** page the dashboard lists all conversations with unread replies; each one opens the whole history with translations and originals and a field to answer.
 
 ### Moderation
 

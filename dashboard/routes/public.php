@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BotMessageController;
 use App\Http\Controllers\BotSetupController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ShopItemImageController;
@@ -35,3 +36,7 @@ Route::post('/webhooks/youtube', [YouTubeWebhookController::class, 'notify'])
 Route::post('/internal/setup', BotSetupController::class)
     ->middleware('throttle:30,1')
     ->name('internal.setup');
+
+Route::post('/internal/messages', BotMessageController::class)
+    ->middleware('throttle:60,1')
+    ->name('internal.messages');

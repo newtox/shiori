@@ -94,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::view('/owner/premium', 'owner.premium')->name('owner.premium');
         Route::view('/owner/users', 'owner.users')->name('owner.users');
         Route::view('/owner/messages', 'owner.messages')->name('owner.messages');
+        Route::get('/owner/messages/{user}', fn (string $user) => view('owner.conversation', ['userId' => $user]))->whereNumber('user')->name('owner.messages.show');
         Route::get('/owner/users/{user}', fn (string $user) => view('owner.user', ['userId' => $user]))->whereNumber('user')->name('owner.user');
     });
 });

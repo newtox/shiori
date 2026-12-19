@@ -6,6 +6,7 @@ import 'package:nyxx_commands/nyxx_commands.dart';
 import 'package:shiori/services/events.dart';
 import 'package:shiori/services/guild_events.dart';
 import 'package:shiori/services/levels.dart';
+import 'package:shiori/services/owner_messages.dart';
 import 'package:shiori/services/live_role.dart';
 import 'package:shiori/services/moderation.dart';
 import 'package:shiori/services/premium.dart';
@@ -56,6 +57,7 @@ Future<void> _start() async {
   setupProtectionHandlers(client);
   setupTicketHandlers(client);
   setupGuildEventHandlers(client);
+  setupOwnerMessageHandlers(client);
   setupStarboardHandlers(client);
   setupStatusHeartbeat(client);
   setupTopggSync(client);

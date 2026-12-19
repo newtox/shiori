@@ -4,14 +4,17 @@ namespace App\Livewire;
 
 use App\Http\Middleware\EnsureBotOwner;
 use App\Models\DashboardUser;
-use App\Services\Discord;
+use App\Models\OwnerMessage;
 use App\Services\GuildMembers;
 use App\Services\OwnerMessenger;
+use App\Services\Translator;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class OwnerMessages extends Component
 {
+    public const CONVERSATIONS = 50;
+
     public string $search = '';
 
     /** @var array<string, array{name: string, avatar: string}> Keyed by user ID. */
@@ -25,13 +28,13 @@ class OwnerMessages extends Component
      * Opens the form, with one user already added if the page was opened for them.
      *
      * @param  string|null  $to  User ID to start with, set by the button on a user's owner page.
-     * @param  Discord  $discord
+     * @param  GuildMembers  $members
      */
-    public function mount(?string $to, Discord $discord): void
+    public function mount(?string $to, GuildMembers $members): void
     {
         $this->authorizeOwner();
         if ($to !== null) {
-            $this->addRecipient($to, $discord);
+            $this->addRecipient($to, $members);
         }
     }
 
@@ -40,14 +43,14 @@ class OwnerMessages extends Component
      * Invalid IDs, users already added and anyone past the limit are ignored.
      * An ID Discord doesn't know shows an error.
      */
-    public function addRecipient(string $id, Discord $discord): void
+    public function addRecipient(string $id, GuildMembers $members): void
     {
         $this->authorizeOwner();
         $this->search = '';
         if (! preg_match('/^\d{15,22}$/', $id) || isset($this->recipients[$id]) || count($this->recipients) >= OwnerMessenger::MAX_RECIPIENTS) {
             return;
         }
-        $card = $this->lookup($id, $discord);
+        $card = $members->user($id);
         if ($card === null) {
             $this->addError('search', __('owner.messages_unknown_id'));
 
@@ -94,10 +97,14 @@ class OwnerMessages extends Component
         }
     }
 
-    public function render(Discord $discord)
+    public function render(GuildMembers $members, Translator $translator)
     {
+        $this->authorizeOwner();
+
         return view('livewire.owner-messages', [
-            'matches' => $this->matches($discord),
+            'matches' => $this->matches($members),
+            'conversations' => $this->conversations($members),
+            'translates' => $translator->enabled(),
             'max' => OwnerMessenger::MAX_RECIPIENTS,
             'maxLength' => OwnerMessenger::MAX_LENGTH,
         ]);
@@ -110,12 +117,12 @@ class OwnerMessages extends Component
      *
      * @return list<array{id: string, name: string, username: string, avatar: string}>
      */
-    private function matches(Discord $discord): array
+    private function matches(GuildMembers $members): array
     {
         $search = trim($this->search);
         $exclude = array_map('strval', array_keys($this->recipients));
         if (preg_match('/^\d{15,22}$/', $search)) {
-            $card = in_array($search, $exclude, true) ? null : $this->lookup($search, $discord);
+            $card = in_array($search, $exclude, true) ? null : $members->user($search);
 
             return $card ? [$card] : [];
         }
@@ -129,22 +136,32 @@ class OwnerMessages extends Component
     }
 
     /**
-     * Finds a user by ID, first among dashboard users, then through Discord. Null if Discord doesn't know them.
+     * Returns the latest conversations, newest first, each with the user, their last message
+     * and how many of their replies are unread. Users Discord doesn't know anymore are shown by ID.
      *
-     * @return array{id: string, name: string, username: string, avatar: string}|null
+     * @return list<array{user: array{id: string, name: string, username: string, avatar: string}, last: OwnerMessage, unread: int}>
      */
-    private function lookup(string $id, Discord $discord): ?array
+    private function conversations(GuildMembers $members): array
     {
-        $user = DashboardUser::query()->find($id);
-        if ($user) {
-            return $user->card();
-        }
-        $profile = rescue(fn () => $discord->user($id), null, report: false);
-        if (! is_array($profile) || ($profile['bot'] ?? false) || ! isset($profile['username'])) {
-            return null;
-        }
+        $lastIds = OwnerMessage::query()
+            ->selectRaw('MAX(id) AS last_id')
+            ->groupBy('user_id')
+            ->orderByDesc('last_id')
+            ->limit(self::CONVERSATIONS)
+            ->pluck('last_id');
+        $unread = OwnerMessage::query()->unread()
+            ->selectRaw('user_id, COUNT(*) AS unread')
+            ->groupBy('user_id')
+            ->pluck('unread', 'user_id');
 
-        return GuildMembers::userCard($profile);
+        return OwnerMessage::query()->whereIn('id', $lastIds)->orderByDesc('id')->get()
+            ->map(fn (OwnerMessage $last) => [
+                'user' => $members->user($last->user_id)
+                    ?? [...GuildMembers::userCard(['id' => $last->user_id, 'username' => $last->user_id]), 'name' => __('owner.users_unknown')],
+                'last' => $last,
+                'unread' => (int) ($unread[$last->user_id] ?? 0),
+            ])
+            ->all();
     }
 
     private function authorizeOwner(): void

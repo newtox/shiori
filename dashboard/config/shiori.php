@@ -13,6 +13,8 @@ return [
 
     'support_invite' => env('SHIORI_SUPPORT_INVITE'),
 
+    'deepl_key' => env('DEEPL_API_KEY'),
+
     'commit' => env('GIT_COMMIT'),
 
     'build_date' => env('BUILD_DATE'),

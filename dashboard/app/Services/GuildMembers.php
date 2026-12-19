@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DashboardUser;
 use Illuminate\Support\Str;
 
 class GuildMembers
@@ -40,6 +41,26 @@ class GuildMembers
             ->map(fn ($entry) => [...self::card($guildId, $entry['member']), 'roles' => $entry['member']['roles'] ?? []])
             ->values()
             ->all();
+    }
+
+    /**
+     * Finds a user by ID, first among dashboard users, then through Discord.
+     * Null for bots and users Discord doesn't know.
+     *
+     * @return array{id: string, name: string, username: string, avatar: string}|null
+     */
+    public function user(string $id): ?array
+    {
+        $user = DashboardUser::query()->find($id);
+        if ($user) {
+            return $user->card();
+        }
+        $profile = rescue(fn () => $this->discord->user($id), null, report: false);
+        if (! is_array($profile) || ($profile['bot'] ?? false) || ! isset($profile['username'])) {
+            return null;
+        }
+
+        return self::userCard($profile);
     }
 
     /**
