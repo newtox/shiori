@@ -98,3 +98,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/owner/users/{user}', fn (string $user) => view('owner.user', ['userId' => $user]))->whereNumber('user')->name('owner.user');
     });
 });
+
+// Unknown URLs still go through the web middleware, so the 404 page is in the visitor's language.
+Route::fallback(fn () => abort(404));

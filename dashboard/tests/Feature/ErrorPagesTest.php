@@ -53,4 +53,10 @@ class ErrorPagesTest extends TestCase
             ->assertSee('>s</span>', false)
             ->assertSee('data:image/svg+xml', false);
     }
+
+    public function test_unknown_urls_show_the_404_in_the_visitors_language(): void
+    {
+        $this->withHeader('Accept-Language', 'ja')->get('/does-not-exist')->assertNotFound()
+            ->assertSee(__('errors.404_title', [], 'ja'));
+    }
 }
