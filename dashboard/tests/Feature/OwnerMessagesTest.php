@@ -111,7 +111,7 @@ class OwnerMessagesTest extends TestCase
 
     public function test_the_translation_comes_first_and_the_original_below_it(): void
     {
-        BotUser::forDiscordId(self::USER)->forceFill(['language' => 'ja_jp'])->save();
+        BotUser::forDiscordId(self::USER)->forceFill(['language' => 'ja_jp', 'color' => '#ff0080'])->save();
 
         Livewire::test(OwnerMessages::class, ['to' => self::USER])
             ->set('text', 'Hallo **du**')
@@ -123,6 +123,7 @@ class OwnerMessagesTest extends TestCase
 
         $embed = $this->sentMessages()[0]['embeds'][0];
         $this->assertSame('[JA] Hallo **du**', $embed['description']);
+        $this->assertSame(0xFF0080, $embed['color']);
         $this->assertSame(__('owner.message_dm_title', [], 'ja'), $embed['title']);
         $this->assertSame([['name' => __('owner.message_dm_original', [], 'ja'), 'value' => 'Hallo **du**']], $embed['fields']);
         $this->assertSame(__('owner.message_dm_translated', [], 'ja'), $embed['footer']['text']);
@@ -227,6 +228,7 @@ class OwnerMessagesTest extends TestCase
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/users/@me/channels') && $request['recipient_id'] === self::OWNER);
         $message = $this->sentMessages()[0];
         $this->assertSame(__('owner.message_reply_title', ['name' => 'Someone'], 'de'), $message['embeds'][0]['title']);
+        $this->assertSame(0x7289DA, $message['embeds'][0]['color']);
         $this->assertSame('[DE] Hi back', $message['embeds'][0]['description']);
         $this->assertSame('owner_answer:'.self::USER, $message['components'][0]['components'][0]['custom_id']);
         $this->assertSame(route('owner.messages.show', self::USER), $message['components'][0]['components'][1]['url']);
@@ -280,5 +282,12 @@ class OwnerMessagesTest extends TestCase
             ->assertSee(__('owner.messages_reply_failed'))
             ->assertSee(__('owner.messages_not_delivered'))
             ->assertSet('text', 'Hallo');
+    }
+
+    public function test_users_who_never_used_the_bot_get_shioris_green(): void
+    {
+        Livewire::test(OwnerMessages::class, ['to' => self::USER])->set('text', 'Hallo')->call('send');
+
+        $this->assertSame(0x6DBE33, $this->sentMessages()[0]['embeds'][0]['color']);
     }
 }

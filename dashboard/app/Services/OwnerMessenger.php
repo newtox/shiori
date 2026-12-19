@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BotUser;
 use App\Models\OwnerMessage;
+use App\Support\Accent;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -18,8 +19,6 @@ class OwnerMessenger
     public const REPLY_BUTTON = 'owner_reply';
 
     public const ANSWER_PREFIX = 'owner_answer:';
-
-    private const COLOR = 0x5865F2;
 
     public function __construct(private Discord $discord, private Translator $translator) {}
 
@@ -40,7 +39,7 @@ class OwnerMessenger
             $locale = $this->locale($userId);
             $translation = $this->translator->translate($text, $locale);
             try {
-                $this->discord->sendDirectMessage($userId, $this->userPayload($text, $translation, $locale));
+                $this->discord->sendDirectMessage($userId, $this->userPayload($text, $translation, $locale, $this->color($userId)));
                 $delivered = true;
             } catch (Throwable) {
                 $failed[] = $userId;
@@ -78,9 +77,10 @@ class OwnerMessenger
             'translation_locale' => $translation === null ? null : $locale,
         ]);
 
+        $ownerId = (string) config('shiori.owner_id');
         rescue(fn () => $this->discord->sendDirectMessage(
-            (string) config('shiori.owner_id'),
-            $this->ownerPayload($userId, $userName, $text, $translation, $locale),
+            $ownerId,
+            $this->ownerPayload($userId, $userName, $text, $translation, $locale, $this->color($ownerId)),
         ), report: false);
 
         return $message;
@@ -98,9 +98,10 @@ class OwnerMessenger
      * @param  string  $text
      * @param  string|null  $translation  The text in the user's language, null to show only the original.
      * @param  string  $locale  Dashboard locale of the user's bot language, e.g. de or zh_TW.
+     * @param  int  $color  Embed color, see color().
      * @return array<string, mixed>
      */
-    public function userPayload(string $text, ?string $translation, string $locale): array
+    public function userPayload(string $text, ?string $translation, string $locale, int $color): array
     {
         $buttons = [['type' => 2, 'style' => 1, 'custom_id' => self::REPLY_BUTTON, 'label' => __('owner.message_dm_reply', [], $locale), 'emoji' => ['name' => '✏️']]];
         $invite = config('shiori.support_invite');
@@ -110,7 +111,7 @@ class OwnerMessenger
 
         return [
             'allowed_mentions' => ['parse' => []],
-            'embeds' => [$this->embed(__('owner.message_dm_title', [], $locale), $text, $translation, $locale)],
+            'embeds' => [$this->embed(__('owner.message_dm_title', [], $locale), $text, $translation, $locale, $color)],
             'components' => [['type' => 1, 'components' => $buttons]],
         ];
     }
@@ -123,13 +124,14 @@ class OwnerMessenger
      * @param  string  $text
      * @param  string|null  $translation  The reply in the owner's language, null to show only the original.
      * @param  string  $locale  Dashboard locale of the owner's bot language.
+     * @param  int  $color  Embed color, see color().
      * @return array<string, mixed>
      */
-    public function ownerPayload(string $userId, string $userName, string $text, ?string $translation, string $locale): array
+    public function ownerPayload(string $userId, string $userName, string $text, ?string $translation, string $locale, int $color): array
     {
         return [
             'allowed_mentions' => ['parse' => []],
-            'embeds' => [$this->embed(__('owner.message_reply_title', ['name' => $userName], $locale), $text, $translation, $locale)],
+            'embeds' => [$this->embed(__('owner.message_reply_title', ['name' => $userName], $locale), $text, $translation, $locale, $color)],
             'components' => [['type' => 1, 'components' => [
                 ['type' => 2, 'style' => 1, 'custom_id' => self::ANSWER_PREFIX.$userId, 'label' => __('owner.message_dm_reply', [], $locale), 'emoji' => ['name' => '✏️']],
                 ['type' => 2, 'style' => 5, 'url' => route('owner.messages.show', $userId), 'label' => __('owner.message_reply_open', [], $locale)],
@@ -143,10 +145,10 @@ class OwnerMessenger
      *
      * @return array<string, mixed>
      */
-    private function embed(string $title, string $text, ?string $translation, string $locale): array
+    private function embed(string $title, string $text, ?string $translation, string $locale, int $color): array
     {
         $embed = [
-            'color' => self::COLOR,
+            'color' => $color,
             'title' => Str::limit($title, 250),
             // An embed may hold 6000 characters in total, the original in the fields takes up to 2000 of them.
             'description' => Str::limit($translation ?? $text, 3600),
@@ -182,6 +184,17 @@ class OwnerMessenger
         $chunks[] = $text;
 
         return $chunks;
+    }
+
+    /**
+     * Returns the reader's color from /color, like the bot's other embeds for them.
+     * Shiori's green for users who never used the bot.
+     */
+    private function color(string $userId): int
+    {
+        $color = BotUser::query()->whereKey($userId)->value('color');
+
+        return (int) hexdec(ltrim(Accent::normalize((string) ($color ?? Accent::DEFAULT)), '#'));
     }
 
     /**
