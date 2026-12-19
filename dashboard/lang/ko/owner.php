@@ -158,4 +158,9 @@ return [
     'messages_show_original' => '원문 보기',
     'messages_show_translation' => '번역 (:language)',
     'messages_not_delivered' => '전달되지 않음',
+    'season' => '시즌',
+    'season_from' => '시즌 시작',
+    'season_to' => '시즌 종료',
+    'season_hint' => '선택 사항. 매년 반복되며 날짜의 연도는 상관없어요. 시즌이 아니면 상점에 나오지 않지만, 이미 산 사람은 계속 가지고 있어요.',
+    'season_missing' => '시즌 시작일과 종료일을 입력해 주세요.',
 ];

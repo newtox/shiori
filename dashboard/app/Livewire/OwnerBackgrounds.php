@@ -28,6 +28,10 @@ class OwnerBackgrounds extends Component
 
     public string $newSku = '';
 
+    public string $newSeasonFrom = '';
+
+    public string $newSeasonTo = '';
+
     public array $rows = [];
 
     public function mount(): void
@@ -45,6 +49,8 @@ class OwnerBackgrounds extends Component
                 'sku_id' => (string) $bg->sku_id,
                 'active' => $bg->active,
                 'sort' => $bg->sort,
+                'season_from' => self::seasonInput($bg->season_from),
+                'season_to' => self::seasonInput($bg->season_to),
             ]])->all();
     }
 
@@ -58,7 +64,14 @@ class OwnerBackgrounds extends Component
             'newName' => ['required', 'string', 'max:64', Rule::unique('backgrounds', 'name')],
             'newPrice' => ['required', 'integer', 'min:0', 'max:100000000'],
             'newSku' => ['nullable', 'regex:/^\d{15,22}$/', Rule::unique('backgrounds', 'sku_id')],
-        ], ['newSku.regex' => __('owner.sku_invalid'), 'newSku.unique' => __('owner.sku_taken')]);
+            'newSeasonFrom' => ['nullable', 'date_format:Y-m-d', 'required_with:newSeasonTo'],
+            'newSeasonTo' => ['nullable', 'date_format:Y-m-d', 'required_with:newSeasonFrom'],
+        ], [
+            'newSku.regex' => __('owner.sku_invalid'),
+            'newSku.unique' => __('owner.sku_taken'),
+            'newSeasonFrom.required_with' => __('owner.season_missing'),
+            'newSeasonTo.required_with' => __('owner.season_missing'),
+        ]);
 
         $file = Str::random(24).'.'.$this->upload->extension();
         Storage::disk('local')->putFileAs('backgrounds', $this->upload, $file);
@@ -71,10 +84,12 @@ class OwnerBackgrounds extends Component
             'price' => $this->newPrice,
             'sku_id' => trim($this->newSku) ?: null,
             'active' => true,
+            'season_from' => self::seasonDay($this->newSeasonFrom),
+            'season_to' => self::seasonDay($this->newSeasonTo),
             'sort' => (int) ShopItem::query()->ofType($this->newType)->max('sort') + 1,
         ]);
 
-        $this->reset(['upload', 'newName', 'newPrice', 'newSku']);
+        $this->reset(['upload', 'newName', 'newPrice', 'newSku', 'newSeasonFrom', 'newSeasonTo']);
         $this->loadRows();
         $this->dispatch('saved');
     }
@@ -120,7 +135,14 @@ class OwnerBackgrounds extends Component
             "rows.$id.price" => ['required', 'integer', 'min:0', 'max:100000000'],
             "rows.$id.sort" => ['required', 'integer'],
             "rows.$id.sku_id" => ['nullable', 'regex:/^\d{15,22}$/', Rule::unique('backgrounds', 'sku_id')->ignore($id)],
+            "rows.$id.season_from" => ['nullable', 'date_format:Y-m-d'],
+            "rows.$id.season_to" => ['nullable', 'date_format:Y-m-d'],
         ], ["rows.$id.sku_id.regex" => __('owner.sku_invalid'), "rows.$id.sku_id.unique" => __('owner.sku_taken')]);
+
+        // Saved only once both ends are set (or both are empty), so the season can be typed one field at a time.
+        $from = self::seasonDay($this->rows[$id]['season_from'] ?? null);
+        $to = self::seasonDay($this->rows[$id]['season_to'] ?? null);
+        $season = ($from === null) === ($to === null) ? ['season_from' => $from, 'season_to' => $to] : [];
 
         ShopItem::findOrFail($id)->update([
             'name' => trim($this->rows[$id]['name']),
@@ -128,6 +150,7 @@ class OwnerBackgrounds extends Component
             'sku_id' => trim((string) $this->rows[$id]['sku_id']) ?: null,
             'active' => (bool) $this->rows[$id]['active'],
             'sort' => (int) $this->rows[$id]['sort'],
+            ...$season,
         ]);
 
         $this->dispatch('saved');
@@ -146,6 +169,23 @@ class OwnerBackgrounds extends Component
         $item->delete();
 
         $this->loadRows();
+    }
+
+    /**
+     * Turns the value of a date field into a season day ("MM-DD"). The year doesn't matter.
+     * Returns null for an empty or invalid date.
+     */
+    private static function seasonDay(?string $date): ?string
+    {
+        return $date && preg_match('/^\d{4}-(\d{2}-\d{2})$/', $date, $match) ? $match[1] : null;
+    }
+
+    /**
+     * Turns a season day ("MM-DD") into a value for a date field, in a leap year so 02-29 works.
+     */
+    private static function seasonInput(?string $day): string
+    {
+        return $day ? "2000-{$day}" : '';
     }
 
     private function authorizeOwner(): void

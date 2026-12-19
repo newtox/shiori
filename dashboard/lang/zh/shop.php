@@ -36,4 +36,8 @@ return [
     'in_discord' => '在 Discord 商店',
     'exclusive_hint' => '限定物品直接在 Discord 中购买。购买后会在这里和 /shop 中显示为已拥有。',
     'for_money' => '此物品只在 Discord 商店出售。',
+    'seasonal' => '季节限定',
+    'seasonal_until' => '截至:date',
+    'out_of_season' => '此物品仅在其季节内出售。',
+    'season_day_format' => 'M月D日',
 ];

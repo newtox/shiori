@@ -46,6 +46,10 @@ class ShopItem {
   final String? skuId;
   final bool active;
 
+  /// Start and end of the item's season as "MM-DD", repeated every year. Null for items that are always sold.
+  final String? seasonFrom;
+  final String? seasonTo;
+
   ShopItem.fromRow(ResultRow row)
       : id = row['id'] as int,
         name = row['name'] as String,
@@ -53,14 +57,36 @@ class ShopItem {
         animated = row['animated'] == 1,
         price = row['price'] as int,
         skuId = row['sku_id']?.toString(),
-        active = row['active'] != 0;
+        active = row['active'] != 0,
+        seasonFrom = row['season_from']?.toString(),
+        seasonTo = row['season_to']?.toString();
 
   bool get forMoney => skuId != null && skuId!.isNotEmpty;
 
   bool get isFree => price == 0 && !forMoney;
 
+  bool get isSeasonal => seasonFrom != null && seasonTo != null;
+
+  bool get inSeason =>
+      !isSeasonal || seasonContains(seasonFrom!, seasonTo!, seasonDay());
+
+  /// Whether the item can be bought right now: it is in the shop and in season.
+  bool get available => active && inSeason;
+
   String get column => shopItemColumn(type);
 }
+
+/// Today (UTC) as "MM-DD", the format of the season columns.
+String seasonDay([DateTime? day]) {
+  final date = (day ?? DateTime.now()).toUtc();
+  return '${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+}
+
+/// Whether [day] ("MM-DD") lies in a season. Seasons may wrap around New Year, e.g. 12-01 to 01-06.
+bool seasonContains(String from, String to, String day) =>
+    from.compareTo(to) <= 0
+        ? day.compareTo(from) >= 0 && day.compareTo(to) <= 0
+        : day.compareTo(from) >= 0 || day.compareTo(to) <= 0;
 
 String shopItemColumn(String type) => switch (type) {
       'frame' => 'frame_id',

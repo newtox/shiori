@@ -238,6 +238,7 @@ Future<CreditsOverview> creditsOverview(
 }
 
 /// Loads the shop items, optionally only of one [type] or with one [name].
+/// Without [includeRetired], only items that can be bought right now (in the shop and in season).
 Future<List<ShopItem>> shopItems(
   MySqlConnection connection, {
   String? type,
@@ -245,12 +246,14 @@ Future<List<ShopItem>> shopItems(
   bool includeRetired = false,
 }) async {
   final rows = await connection.query(
-    'SELECT `id`, `name`, `type`, `animated`, `price`, `sku_id`, `active` FROM `backgrounds` '
+    'SELECT `id`, `name`, `type`, `animated`, `price`, `sku_id`, `active`, `season_from`, `season_to` FROM `backgrounds` '
     'WHERE ${includeRetired ? '1 = 1' : '`active` = 1'} ${type != null ? 'AND `type` = ? ' : ''}${name != null ? 'AND `name` = ? ' : ''}'
     'ORDER BY `sort`, `price`, `id`;',
     [if (type != null) type, if (name != null) name],
   );
-  return rows.map(ShopItem.fromRow).toList();
+  final items = rows.map(ShopItem.fromRow);
+  return (includeRetired ? items : items.where((item) => item.inSeason))
+      .toList();
 }
 
 /// The IDs of the items the user owns.
@@ -277,14 +280,19 @@ Future<List<(String, String)>> usableItems(
     'SELECT `b`.`name`, `b`.`type` FROM `backgrounds` AS `b` '
     'LEFT JOIN `user_backgrounds` AS `ub` ON `ub`.`background_id` = `b`.`id` AND `ub`.`user` = ? '
     'WHERE `b`.`name` LIKE ? ${type != null ? 'AND `b`.`type` = ? ' : ''}'
-    'AND (`ub`.`id` IS NOT NULL OR (`b`.`active` = 1 AND `b`.`price` = 0 AND `b`.`sku_id` IS NULL)) '
+    'AND (`ub`.`id` IS NOT NULL OR (`b`.`active` = 1 AND `b`.`price` = 0 AND `b`.`sku_id` IS NULL AND $_inSeasonSql)) '
     'ORDER BY `b`.`type`, `b`.`sort`, `b`.`id` LIMIT 24;',
-    [userId, '%$search%', if (type != null) type],
+    [userId, '%$search%', if (type != null) type, ...List.filled(3, seasonDay())],
   );
   return rows
       .map((row) => (row['name'] as String, row['type'] as String))
       .toList();
 }
+
+/// SQL condition for items of `b` that are in season today. Takes today's season day three times as parameters.
+const _inSeasonSql = '(`b`.`season_from` IS NULL OR `b`.`season_to` IS NULL '
+    'OR (`b`.`season_from` <= `b`.`season_to` AND ? BETWEEN `b`.`season_from` AND `b`.`season_to`) '
+    'OR (`b`.`season_from` > `b`.`season_to` AND (? >= `b`.`season_from` OR ? <= `b`.`season_to`)))';
 
 /// Buys an item if the user doesn't own it yet and equips it unless [equip] is false.
 /// With [allowBuy] false, only owned items can be equipped.
@@ -299,12 +307,13 @@ Future<String?> buyOrEquip(
   await ensureUser(connection, userId);
 
   final bought = (await ownedItems(connection, userId)).contains(item.id);
-  final owned = bought || (item.isFree && item.active);
+  final owned = bought || (item.isFree && item.available);
 
   if (!owned) {
     if (item.forMoney) return 'shop_for_money';
     if (!item.active) return 'background_not_owned';
     if (!allowBuy) return 'background_not_owned';
+    if (!item.inSeason) return 'shop_out_of_season';
 
     if (item.price > 0) {
       final paid = await connection.query(

@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Vis original',
     'messages_show_translation' => 'Oversættelse (:language)',
     'messages_not_delivered' => 'Ikke leveret',
+    'season' => 'Sæson',
+    'season_from' => 'Sæsonstart',
+    'season_to' => 'Sæsonslut',
+    'season_hint' => 'Valgfrit. Gentages hvert år, året i datoen er ligegyldigt. Uden for sæsonen er varen ikke i butikken; den, der har købt den, beholder den.',
+    'season_missing' => 'Angiv start og slutning på sæsonen.',
 ];

@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Xem bản gốc',
     'messages_show_translation' => 'Bản dịch (:language)',
     'messages_not_delivered' => 'Chưa gửi được',
+    'season' => 'Mùa',
+    'season_from' => 'Bắt đầu mùa',
+    'season_to' => 'Kết thúc mùa',
+    'season_hint' => 'Không bắt buộc. Lặp lại mỗi năm, năm trong ngày không quan trọng. Ngoài mùa vật phẩm không có trong cửa hàng; ai đã mua thì vẫn giữ.',
+    'season_missing' => 'Vui lòng nhập ngày bắt đầu và kết thúc của mùa.',
 ];

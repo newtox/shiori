@@ -36,4 +36,8 @@ return [
     'in_discord' => 'I Discord-butikken',
     'exclusive_hint' => 'Eksklusive ting køber du direkte i Discord. Bagefter vises de som købt her og i /shop.',
     'for_money' => 'Denne ting findes kun i Discord-butikken.',
+    'seasonal' => 'Sæson',
+    'seasonal_until' => 'Indtil :date',
+    'out_of_season' => 'Denne vare fås kun i sin sæson.',
+    'season_day_format' => 'D. MMM',
 ];

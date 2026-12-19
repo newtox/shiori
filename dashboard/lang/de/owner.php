@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Original anzeigen',
     'messages_show_translation' => 'Übersetzung (:language)',
     'messages_not_delivered' => 'Nicht zugestellt',
+    'season' => 'Saison',
+    'season_from' => 'Saisonbeginn',
+    'season_to' => 'Saisonende',
+    'season_hint' => 'Optional. Gilt jedes Jahr, das Jahr im Datum spielt keine Rolle. Außerhalb der Saison steht der Artikel nicht im Shop, wer ihn gekauft hat, behält ihn.',
+    'season_missing' => 'Bitte Anfang und Ende der Saison angeben.',
 ];

@@ -36,4 +36,8 @@ return [
     'in_discord' => 'Discord 상점에서 판매',
     'exclusive_hint' => '한정 아이템은 Discord에서 바로 구매합니다. 구매 후 여기와 /shop에 구매함으로 표시됩니다.',
     'for_money' => '이 아이템은 Discord 상점에서만 구매할 수 있습니다.',
+    'seasonal' => '시즌 한정',
+    'seasonal_until' => ':date까지',
+    'out_of_season' => '이 아이템은 시즌 중에만 구매할 수 있어요.',
+    'season_day_format' => 'M월 D일',
 ];

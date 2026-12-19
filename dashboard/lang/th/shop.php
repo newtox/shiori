@@ -36,4 +36,8 @@ return [
     'in_discord' => 'ในร้านค้า Discord',
     'exclusive_hint' => 'คุณซื้อไอเทมพิเศษได้โดยตรงใน Discord จากนั้นไอเทมจะแสดงว่าเป็นเจ้าของที่นี่และใน /shop',
     'for_money' => 'ไอเทมนี้มีเฉพาะในร้านค้า Discord',
+    'seasonal' => 'ตามฤดูกาล',
+    'seasonal_until' => 'ถึง :date',
+    'out_of_season' => 'ไอเทมนี้มีขายเฉพาะในช่วงฤดูกาลเท่านั้น',
+    'season_day_format' => 'D MMM',
 ];

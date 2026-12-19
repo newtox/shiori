@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'แสดงต้นฉบับ',
     'messages_show_translation' => 'คำแปล (:language)',
     'messages_not_delivered' => 'ส่งไม่ถึง',
+    'season' => 'ฤดูกาล',
+    'season_from' => 'เริ่มฤดูกาล',
+    'season_to' => 'สิ้นสุดฤดูกาล',
+    'season_hint' => 'ไม่บังคับ ใช้ซ้ำทุกปี ปีในวันที่ไม่มีผล นอกฤดูกาลไอเทมจะไม่อยู่ในร้าน แต่คนที่ซื้อไปแล้วยังเก็บไว้ได้',
+    'season_missing' => 'โปรดระบุวันเริ่มและวันสิ้นสุดฤดูกาล',
 ];

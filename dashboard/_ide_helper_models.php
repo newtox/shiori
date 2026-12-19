@@ -541,6 +541,9 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $sku_id
+ * @property string|null $season_from
+ * @property string|null $season_to
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem available(?\Carbon\CarbonInterface $day = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem inShop()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem newQuery()
@@ -553,6 +556,8 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem wherePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereSeasonFrom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereSeasonTo($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereSkuId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereSort($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ShopItem whereType($value)

@@ -8,6 +8,7 @@ use App\Models\DashboardUser;
 use App\Models\Entitlement;
 use App\Models\ShopItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -216,5 +217,60 @@ class ShopTest extends TestCase
             ->assertDontSee('Ocean')->assertDontSee('Network')
             ->call('equip', $network->id)->assertSet('success', false)
             ->call('preview', $ocean->id)->assertSet('previews', []);
+    }
+
+    public function test_seasons_repeat_every_year_and_may_wrap_around_new_year(): void
+    {
+        $this->assertTrue(ShopItem::seasonContains('12-01', '01-06', '12-24'));
+        $this->assertTrue(ShopItem::seasonContains('12-01', '01-06', '01-06'));
+        $this->assertFalse(ShopItem::seasonContains('12-01', '01-06', '01-07'));
+        $this->assertFalse(ShopItem::seasonContains('12-01', '01-06', '11-30'));
+        $this->assertTrue(ShopItem::seasonContains('06-01', '08-31', '07-15'));
+        $this->assertFalse(ShopItem::seasonContains('06-01', '08-31', '09-01'));
+    }
+
+    public function test_seasonal_items_are_only_sold_in_their_season(): void
+    {
+        $this->credits(5000);
+        $snow = ShopItem::create(['name' => 'Snowy Night', 'file' => 'snow.jpg', 'price' => 1000, 'season_from' => '12-01', 'season_to' => '01-06']);
+        $beach = ShopItem::create(['name' => 'Beach Day', 'file' => 'beach.jpg', 'price' => 1000, 'season_from' => '06-01', 'season_to' => '08-31']);
+
+        Carbon::setTestNow('2026-12-24 12:00:00');
+        $this->assertSame(['Snowy Night'], ShopItem::query()->available()->whereIn('id', [$snow->id, $beach->id])->pluck('name')->all());
+
+        Livewire::test(Shop::class)
+            ->assertSee('Snowy Night')
+            ->assertSee(__('shop.seasonal_until', ['date' => ShopItem::formatSeasonDay('01-06')]))
+            ->assertDontSee('Beach Day')
+            ->call('buy', $beach->id)->assertSet('success', false)->assertSee(__('shop.out_of_season'))
+            ->call('preview', $beach->id)->assertSet('previews', [])
+            ->call('buy', $snow->id)->assertSet('success', true);
+
+        Carbon::setTestNow('2027-02-01 12:00:00');
+        $this->assertFalse($snow->fresh()->isAvailable());
+
+        Livewire::test(Shop::class)
+            ->assertSee('Snowy Night')
+            ->assertSee(__('shop.seasonal'))
+            ->call('equip', $snow->id)->assertSet('success', true);
+        $this->assertSame($snow->id, BotUser::find(self::USER)->background_id);
+
+        $this->actingAs(DashboardUser::create(['id' => 223456789012345678, 'username' => 'other']));
+        Livewire::test(Shop::class)->assertDontSee('Snowy Night');
+
+        Carbon::setTestNow();
+    }
+
+    public function test_free_seasonal_items_count_as_owned_only_in_season(): void
+    {
+        $gift = ShopItem::create(['name' => 'Gift', 'file' => 'gift.jpg', 'price' => 0, 'season_from' => '12-01', 'season_to' => '01-06'])->fresh();
+
+        Carbon::setTestNow('2026-12-24 12:00:00');
+        $this->assertTrue(BotUser::forDiscordId(self::USER)->owns($gift));
+
+        Carbon::setTestNow('2027-03-01 12:00:00');
+        $this->assertFalse(BotUser::forDiscordId(self::USER)->owns($gift));
+
+        Carbon::setTestNow();
     }
 }

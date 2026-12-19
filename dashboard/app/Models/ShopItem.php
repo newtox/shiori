@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class ShopItem extends Model
@@ -27,7 +29,7 @@ class ShopItem extends Model
 
     protected $table = 'backgrounds';
 
-    protected $fillable = ['name', 'type', 'file', 'animated', 'price', 'sku_id', 'active', 'sort'];
+    protected $fillable = ['name', 'type', 'file', 'animated', 'price', 'sku_id', 'active', 'sort', 'season_from', 'season_to'];
 
     protected $attributes = [
         'type' => self::BACKGROUND,
@@ -89,9 +91,72 @@ class ShopItem extends Model
         return $this->sku_id !== null && $this->sku_id !== '';
     }
 
+    /**
+     * Checks whether the item is only sold during a season of the year.
+     */
+    public function isSeasonal(): bool
+    {
+        return $this->season_from !== null && $this->season_to !== null;
+    }
+
+    /**
+     * Checks whether the day lies in the item's season. Items without a season are always in season.
+     */
+    public function inSeason(?CarbonInterface $day = null): bool
+    {
+        if (! $this->isSeasonal()) {
+            return true;
+        }
+
+        return self::seasonContains($this->season_from, $this->season_to, ($day ?? Carbon::now())->format('m-d'));
+    }
+
+    /**
+     * Checks whether the item can be bought right now: it is in the shop and in season.
+     */
+    public function isAvailable(): bool
+    {
+        return $this->active && $this->inSeason();
+    }
+
+    /**
+     * Checks whether a day ("MM-DD") lies in a season. Seasons may wrap around New Year, e.g. 12-01 to 01-06.
+     */
+    public static function seasonContains(string $from, string $to, string $day): bool
+    {
+        return $from <= $to
+            ? $day >= $from && $day <= $to
+            : $day >= $from || $day <= $to;
+    }
+
+    /**
+     * Formats a season day ("MM-DD") in the current language, e.g. 6 Jan.
+     */
+    public static function formatSeasonDay(string $day): string
+    {
+        [$month, $date] = array_map('intval', explode('-', $day));
+
+        // 2000 is a leap year, so 02-29 is a valid season day.
+        return Carbon::create(2000, $month, $date)->locale(app()->getLocale())->isoFormat(__('shop.season_day_format'));
+    }
+
     public function scopeInShop($query)
     {
-        return $query->where('active', true)->orderBy('sort')->orderBy('price')->orderBy('id');
+        return $query->available()->orderBy('sort')->orderBy('price')->orderBy('id');
+    }
+
+    /**
+     * Only items that can be bought right now: in the shop and in season.
+     */
+    public function scopeAvailable($query, ?CarbonInterface $day = null)
+    {
+        $today = ($day ?? Carbon::now())->format('m-d');
+
+        return $query->where('active', true)->where(fn ($q) => $q
+            ->whereNull('season_from')
+            ->orWhereNull('season_to')
+            ->orWhere(fn ($q) => $q->whereColumn('season_from', '<=', 'season_to')->where('season_from', '<=', $today)->where('season_to', '>=', $today))
+            ->orWhere(fn ($q) => $q->whereColumn('season_from', '>', 'season_to')->where(fn ($q) => $q->where('season_from', '<=', $today)->orWhere('season_to', '>=', $today))));
     }
 
     public function scopeOfType($query, string $type)

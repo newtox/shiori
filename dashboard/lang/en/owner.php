@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Show original',
     'messages_show_translation' => 'Translation (:language)',
     'messages_not_delivered' => 'Not delivered',
+    'season' => 'Season',
+    'season_from' => 'Season start',
+    'season_to' => 'Season end',
+    'season_hint' => 'Optional. Repeats every year, the year in the date doesn\'t matter. Outside the season the item isn\'t in the shop; whoever bought it keeps it.',
+    'season_missing' => 'Please enter the start and end of the season.',
 ];

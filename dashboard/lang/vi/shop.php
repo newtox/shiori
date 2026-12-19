@@ -36,4 +36,8 @@ return [
     'in_discord' => 'Trong cửa hàng Discord',
     'exclusive_hint' => 'Bạn mua vật phẩm độc quyền trực tiếp trong Discord. Sau đó chúng hiện là đã sở hữu ở đây và trong /shop.',
     'for_money' => 'Vật phẩm này chỉ có trong cửa hàng Discord.',
+    'seasonal' => 'Theo mùa',
+    'seasonal_until' => 'Đến :date',
+    'out_of_season' => 'Vật phẩm này chỉ có trong mùa của nó.',
+    'season_day_format' => 'D MMM',
 ];

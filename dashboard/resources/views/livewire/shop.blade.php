@@ -73,6 +73,10 @@
                             @endif
                             @if ($item['retired'])
                                 <span class="rounded-full bg-dc-950/80 px-2 py-0.5 text-xs font-semibold text-dc-muted">{{ __('shop.retired') }}</span>
+                            @elseif ($item['seasonal'] && $item['in_season'])
+                                <span class="rounded-full bg-dc-link px-2 py-0.5 text-xs font-semibold text-dc-950">{{ __('shop.seasonal_until', ['date' => $item['season_until']]) }}</span>
+                            @elseif ($item['seasonal'])
+                                <span class="rounded-full bg-dc-950/80 px-2 py-0.5 text-xs font-semibold text-dc-muted">{{ __('shop.seasonal') }}</span>
                             @endif
                         </span>
                         @if ($item['equipped'])

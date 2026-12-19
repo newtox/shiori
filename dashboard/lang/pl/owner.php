@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Pokaż oryginał',
     'messages_show_translation' => 'Tłumaczenie (:language)',
     'messages_not_delivered' => 'Nie dostarczono',
+    'season' => 'Sezon',
+    'season_from' => 'Początek sezonu',
+    'season_to' => 'Koniec sezonu',
+    'season_hint' => 'Opcjonalne. Powtarza się co roku, rok w dacie nie ma znaczenia. Poza sezonem przedmiotu nie ma w sklepie; kto go kupił, zatrzymuje go.',
+    'season_missing' => 'Podaj początek i koniec sezonu.',
 ];

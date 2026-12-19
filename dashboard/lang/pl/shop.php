@@ -36,4 +36,8 @@ return [
     'in_discord' => 'W sklepie Discorda',
     'exclusive_hint' => 'Ekskluzywne przedmioty kupujesz bezpośrednio w Discordzie. Potem pojawiają się tutaj i w /shop jako posiadane.',
     'for_money' => 'Ten przedmiot jest dostępny tylko w sklepie Discorda.',
+    'seasonal' => 'Sezonowe',
+    'seasonal_until' => 'Do :date',
+    'out_of_season' => 'Ten przedmiot jest dostępny tylko w swoim sezonie.',
+    'season_day_format' => 'D MMM',
 ];

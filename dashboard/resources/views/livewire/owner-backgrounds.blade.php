@@ -36,6 +36,17 @@
             <p class="mt-2 text-xs text-dc-faint">{{ __('owner.sku_hint') }}</p>
             @error('newSku') <p class="mt-2 text-sm text-dc-red">{{ $message }}</p> @enderror
         </div>
+        <div>
+            <span class="label">{{ __('owner.season') }}</span>
+            <div class="flex items-center gap-2 text-sm text-dc-muted">
+                <input type="date" wire:model="newSeasonFrom" aria-label="{{ __('owner.season_from') }}" class="input">
+                <span>–</span>
+                <input type="date" wire:model="newSeasonTo" aria-label="{{ __('owner.season_to') }}" class="input">
+            </div>
+            <p class="mt-2 text-xs text-dc-faint">{{ __('owner.season_hint') }}</p>
+            @error('newSeasonFrom') <p class="mt-2 text-sm text-dc-red">{{ $message }}</p> @enderror
+            @error('newSeasonTo') <p class="mt-2 text-sm text-dc-red">{{ $message }}</p> @enderror
+        </div>
         <div class="flex items-end justify-end">
             <button type="submit" wire:loading.attr="disabled" class="btn-primary">{{ __('owner.add') }}</button>
         </div>
@@ -51,6 +62,13 @@
                     <span class="absolute top-1.5 left-1.5 flex gap-1">
                         @if ($item->animated)
                             <span class="rounded-full bg-dc-950/80 px-2 py-0.5 text-xs font-semibold text-dc-header">{{ __('shop.animated') }}</span>
+                        @endif
+                        @if ($item->isSeasonal())
+                            <span @class([
+                                'rounded-full px-2 py-0.5 text-xs font-semibold',
+                                'bg-dc-link text-dc-950' => $item->inSeason(),
+                                'bg-dc-950/80 text-dc-muted' => ! $item->inSeason(),
+                            ])>{{ __('shop.seasonal') }}</span>
                         @endif
                     </span>
                 </div>
@@ -68,6 +86,12 @@
                         <span class="shrink-0">SKU</span>
                         <input type="text" inputmode="numeric" wire:model.live.blur="rows.{{ $id }}.sku_id" placeholder="{{ __('owner.sku_placeholder') }}" aria-label="{{ __('owner.sku') }}" class="input font-mono">
                     </label>
+                    <div class="flex items-center gap-2 text-sm text-dc-muted sm:col-span-2">
+                        <span class="shrink-0">{{ __('owner.season') }}</span>
+                        <input type="date" wire:model.live.blur="rows.{{ $id }}.season_from" aria-label="{{ __('owner.season_from') }}" class="input">
+                        <span>–</span>
+                        <input type="date" wire:model.live.blur="rows.{{ $id }}.season_to" aria-label="{{ __('owner.season_to') }}" class="input">
+                    </div>
                     <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="rows.{{ $id }}.active" class="accent-[var(--color-accent)]"> {{ __('owner.active') }}</label>
                     <span class="self-center text-xs text-dc-faint">{{ __('owner.owners', ['count' => $owners[$id] ?? 0]) }}</span>
                     <div class="flex justify-end gap-2">

@@ -36,4 +36,8 @@ return [
     'in_discord' => 'In the Discord store',
     'exclusive_hint' => 'You buy exclusive items directly in Discord. Afterwards they show up as owned here and in /shop.',
     'for_money' => 'This item is only available in the Discord store.',
+    'seasonal' => 'Seasonal',
+    'seasonal_until' => 'Until :date',
+    'out_of_season' => 'This item is only available during its season.',
+    'season_day_format' => 'MMM D',
 ];

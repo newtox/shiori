@@ -51,12 +51,16 @@ class Economy
     /**
      * Buys a shop item with credits and equips it right away unless equip is false.
      *
-     * @throws RuntimeException with a translation key if the item can't be bought (not available, sold for money, already owned, not enough credits)
+     * @throws RuntimeException with a translation key if the item can't be bought (not available, out of season, sold for money, already owned, not enough credits)
      */
     public function buy(string $userId, ShopItem $item, bool $equip = true): void
     {
         if (! $item->active) {
             throw new RuntimeException('shop.not_available');
+        }
+
+        if (! $item->inSeason()) {
+            throw new RuntimeException('shop.out_of_season');
         }
 
         if ($item->forMoney()) {

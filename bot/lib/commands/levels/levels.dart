@@ -545,6 +545,7 @@ final shop = ChatCommand(
       final ownedLabel = await getString(user, 'shop_owned');
       final exclusiveLabel = await getString(user, 'shop_exclusive');
       final animatedLabel = await getString(user, 'shop_animated');
+      final seasonalLabel = await getString(user, 'shop_seasonal');
 
       final choice = await context.getSelection<economy.ShopItem>(
         choices,
@@ -556,7 +557,7 @@ final shop = ChatCommand(
               title:
                   '${await getString(user, 'shop_title')} · ${typeLabels[type]}',
               description: '${await getString(user, 'shop_intro')}\n\n'
-                  '${choices.map((item) => '**${item.name}**${item.animated ? ' ✨' : ''} · ${status(item)}').join('\n')}',
+                  '${choices.map((item) => '**${item.name}**${item.animated ? ' ✨' : ''}${item.isSeasonal ? ' ⏳' : ''} · ${status(item)}').join('\n')}',
               footer: EmbedFooterBuilder(text: balance),
             ),
           ],
@@ -573,6 +574,7 @@ final shop = ChatCommand(
                     ? exclusiveLabel
                     : formatCredits(item.price),
             if (item.animated) animatedLabel,
+            if (item.isSeasonal) seasonalLabel,
           ].join(' · '),
         ),
       );

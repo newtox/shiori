@@ -37,7 +37,7 @@ class Shop extends Component
     public function preview(int $id): void
     {
         $item = ShopItem::query()->find($id);
-        if ($item && ($item->active || BotUser::forDiscordId($this->userId())->items()->whereKey($id)->exists())) {
+        if ($item && ($item->isAvailable() || BotUser::forDiscordId($this->userId())->items()->whereKey($id)->exists())) {
             $this->previews[$item->type] = $item->id;
         }
     }
@@ -105,7 +105,7 @@ class Shop extends Component
         $owned = $user->exists ? $user->items()->pluck('backgrounds.id')->all() : [];
         $equipped = collect(ShopItem::TYPES)->mapWithKeys(fn (string $type) => [$type => $user->equippedId($type)])->all();
 
-        $visible = fn ($query) => $query->where(fn ($q) => $q->where('active', true)->orWhereIn('id', $owned));
+        $visible = fn ($query) => $query->where(fn ($q) => $q->where(fn ($available) => $available->available())->orWhereIn('id', $owned));
 
         $items = ShopItem::query()->tap($visible)->ofType($this->tab)->orderBy('sort')->orderBy('price')->orderBy('id')->get()->map(fn (ShopItem $item) => [
             'id' => $item->id,
@@ -115,8 +115,11 @@ class Shop extends Component
             'store_url' => $item->forMoney() ? Premium::storeUrl($item->sku_id) : null,
             'animated' => $item->animated,
             'url' => $item->url(),
-            'owned' => in_array($item->id, $owned, true) || ($item->isFree() && $item->active),
+            'owned' => in_array($item->id, $owned, true) || ($item->isFree() && $item->isAvailable()),
             'retired' => ! $item->active,
+            'seasonal' => $item->isSeasonal(),
+            'in_season' => $item->inSeason(),
+            'season_until' => $item->isSeasonal() ? ShopItem::formatSeasonDay($item->season_to) : null,
             'equipped' => $equipped[$this->tab] === $item->id,
         ]);
 

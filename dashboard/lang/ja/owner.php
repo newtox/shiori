@@ -158,4 +158,9 @@ return [
     'messages_show_original' => '原文を表示',
     'messages_show_translation' => '翻訳（:language）',
     'messages_not_delivered' => '未配信',
+    'season' => 'シーズン',
+    'season_from' => 'シーズン開始',
+    'season_to' => 'シーズン終了',
+    'season_hint' => '任意。毎年繰り返され、日付の年は関係ありません。シーズン外はショップに表示されませんが、購入済みの人はそのまま使えます。',
+    'season_missing' => 'シーズンの開始日と終了日を入力してください。',
 ];

@@ -158,4 +158,9 @@ return [
     'messages_show_original' => '查看原文',
     'messages_show_translation' => '译文（:language）',
     'messages_not_delivered' => '未送达',
+    'season' => '季节',
+    'season_from' => '季节开始',
+    'season_to' => '季节结束',
+    'season_hint' => '可选。每年重复，日期中的年份无关紧要。季节之外商店里不会出现该物品；已购买的人会一直保留。',
+    'season_missing' => '请填写季节的开始和结束日期。',
 ];

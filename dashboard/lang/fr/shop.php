@@ -36,4 +36,8 @@ return [
     'in_discord' => 'Dans la boutique Discord',
     'exclusive_hint' => 'Les articles exclusifs s\'achètent directement dans Discord. Ensuite, ils apparaissent comme achetés ici et dans /shop.',
     'for_money' => 'Cet article n\'est disponible que dans la boutique Discord.',
+    'seasonal' => 'Saisonnier',
+    'seasonal_until' => 'Jusqu\'au :date',
+    'out_of_season' => 'Cet article n\'est disponible que pendant sa saison.',
+    'season_day_format' => 'D MMM',
 ];

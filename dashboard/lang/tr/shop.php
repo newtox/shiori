@@ -36,4 +36,8 @@ return [
     'in_discord' => 'Discord mağazasında',
     'exclusive_hint' => 'Özel ürünleri doğrudan Discord\'da satın alırsın. Sonra burada ve /shop içinde sende var olarak görünürler.',
     'for_money' => 'Bu ürün sadece Discord mağazasında satılıyor.',
+    'seasonal' => 'Sezonluk',
+    'seasonal_until' => ':date tarihine kadar',
+    'out_of_season' => 'Bu ürün yalnızca kendi sezonunda satılır.',
+    'season_day_format' => 'D MMM',
 ];

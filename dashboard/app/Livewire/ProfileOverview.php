@@ -85,7 +85,7 @@ class ProfileOverview extends Component
         $owned = $bot->exists ? $bot->items()->pluck('backgrounds.id')->all() : [];
 
         $usable = ShopItem::query()
-            ->where(fn ($q) => $q->whereIn('id', $owned)->orWhere(fn ($free) => $free->where('active', true)->where('price', 0)->whereNull('sku_id')))
+            ->where(fn ($q) => $q->whereIn('id', $owned)->orWhere(fn ($free) => $free->available()->where('price', 0)->whereNull('sku_id')))
             ->orderBy('sort')->orderBy('id')
             ->get(['id', 'name', 'type'])
             ->groupBy('type');

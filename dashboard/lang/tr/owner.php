@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Orijinali göster',
     'messages_show_translation' => 'Çeviri (:language)',
     'messages_not_delivered' => 'Ulaşmadı',
+    'season' => 'Sezon',
+    'season_from' => 'Sezon başlangıcı',
+    'season_to' => 'Sezon sonu',
+    'season_hint' => 'İsteğe bağlı. Her yıl tekrarlanır, tarihteki yıl önemli değil. Sezon dışında ürün mağazada olmaz; satın alan kişi onu elinde tutar.',
+    'season_missing' => 'Lütfen sezonun başlangıcını ve sonunu gir.',
 ];

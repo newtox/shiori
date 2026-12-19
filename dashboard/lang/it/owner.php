@@ -158,4 +158,9 @@ return [
     'messages_show_original' => 'Mostra originale',
     'messages_show_translation' => 'Traduzione (:language)',
     'messages_not_delivered' => 'Non consegnato',
+    'season' => 'Stagione',
+    'season_from' => 'Inizio stagione',
+    'season_to' => 'Fine stagione',
+    'season_hint' => 'Facoltativo. Si ripete ogni anno, l\'anno nella data non conta. Fuori stagione l\'articolo non è nel negozio; chi l\'ha comprato lo tiene.',
+    'season_missing' => 'Indica l\'inizio e la fine della stagione.',
 ];

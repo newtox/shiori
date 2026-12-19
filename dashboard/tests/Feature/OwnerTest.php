@@ -67,6 +67,18 @@ class OwnerTest extends TestCase
 
         $bg = ShopItem::where('name', 'Mine')->first();
         $this->assertSame(42, $bg->price);
+        $this->assertFalse($bg->isSeasonal());
+
+        Livewire::test(OwnerBackgrounds::class)
+            ->set('upload', UploadedFile::fake()->image('snow.png', 1000, 600))
+            ->set('newName', 'Snow')
+            ->set('newSeasonFrom', '2026-12-01')
+            ->call('add')
+            ->assertHasErrors(['newSeasonTo'])
+            ->set('newSeasonTo', '2027-01-06')
+            ->call('add')
+            ->assertHasNoErrors();
+        $this->assertSame(['season_from' => '12-01', 'season_to' => '01-06'], ShopItem::where('name', 'Snow')->first()->only('season_from', 'season_to'));
         Storage::disk('local')->assertExists('backgrounds/'.$bg->file);
 
         $user = BotUser::forDiscordId('5');
@@ -99,6 +111,13 @@ class OwnerTest extends TestCase
         $this->assertSame('1300000000000000001', $item->sku_id);
         $this->assertTrue($item->forMoney());
         $this->assertFalse($item->active);
+
+        $component->set("rows.{$item->id}.season_from", '2026-12-01')->assertHasNoErrors();
+        $this->assertNull($item->fresh()->season_from);
+        $component->set("rows.{$item->id}.season_to", '2027-01-06')->assertHasNoErrors();
+        $this->assertSame(['12-01', '01-06'], [$item->fresh()->season_from, $item->fresh()->season_to]);
+        $component->set("rows.{$item->id}.season_from", '')->set("rows.{$item->id}.season_to", '');
+        $this->assertNull($item->fresh()->season_to);
 
         $component->set("rows.{$item->id}.name", 'Forest')->assertHasErrors("rows.{$item->id}.name");
         $component->set("rows.{$item->id}.name", 'Deep Ocean')->set("rows.{$item->id}.sku_id", 'abc')->assertHasErrors("rows.{$item->id}.sku_id");

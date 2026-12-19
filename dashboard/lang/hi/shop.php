@@ -36,4 +36,8 @@ return [
     'in_discord' => 'Discord स्टोर में',
     'exclusive_hint' => 'एक्सक्लूसिव आइटम सीधे Discord में खरीदे जाते हैं। उसके बाद वे यहाँ और /shop में खरीदे गए दिखते हैं।',
     'for_money' => 'यह आइटम सिर्फ़ Discord स्टोर में है।',
+    'seasonal' => 'सीज़नल',
+    'seasonal_until' => ':date तक',
+    'out_of_season' => 'यह आइटम केवल अपने सीज़न में उपलब्ध है।',
+    'season_day_format' => 'D MMM',
 ];
