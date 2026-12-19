@@ -31,6 +31,13 @@ x-dashboard-env: &dashboard-env
   TOPGG_VOTE_REWARD: ${TOPGG_VOTE_REWARD:-200}
   SHIORI_DAILY_REWARD: ${DAILY_REWARD:-100}
   SHIORI_DAILY_STREAK_BONUS: ${DAILY_STREAK_BONUS:-10}
+  SHIORI_TAG_FREE_LIMIT: ${TAG_FREE_LIMIT:-10}
+  SHIORI_TAG_SLOT_SIZE: ${TAG_SLOT_SIZE:-5}
+  SHIORI_TAG_SLOT_PRICE: ${TAG_SLOT_PRICE:-1000}
+  SHIORI_TAG_MAX_LIMIT: ${TAG_MAX_LIMIT:-250}
+  SHIORI_TAG_IMAGE_HOSTS: ${TAG_IMAGE_HOSTS:-cdn.discordapp.com,media.discordapp.net,i.imgur.com}
+  SHIORI_STREAMS_FREE_LIMIT: ${STREAMS_FREE_LIMIT:-5}
+  SHIORI_STREAMS_PREMIUM_LIMIT: ${STREAMS_PREMIUM_LIMIT:-50}
   STREAM_WEBHOOK_SECRET: ${STREAM_WEBHOOK_SECRET:-}
   TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
   TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
@@ -59,6 +66,15 @@ services:
       topgg_token: ${TOPGG_TOKEN:-}
       daily_reward: ${DAILY_REWARD:-100}
       daily_streak_bonus: ${DAILY_STREAK_BONUS:-10}
+      levelup_reward: ${LEVELUP_REWARD:-25}
+      xp_cooldown: ${XP_COOLDOWN:-60}
+      xp_min: ${XP_MIN:-15}
+      xp_max: ${XP_MAX:-25}
+      tag_free_limit: ${TAG_FREE_LIMIT:-10}
+      tag_slot_size: ${TAG_SLOT_SIZE:-5}
+      tag_slot_price: ${TAG_SLOT_PRICE:-1000}
+      tag_max_limit: ${TAG_MAX_LIMIT:-250}
+      tag_image_hosts: ${TAG_IMAGE_HOSTS:-cdn.discordapp.com,media.discordapp.net,i.imgur.com}
       tag_report_channel: ${TAG_REPORT_CHANNEL:-}
       log_channel: ${LOG_CHANNEL:-}
     extra_hosts:

@@ -52,6 +52,45 @@ On every push to `main`, a GitHub Action runs the dashboard tests and then build
 
 Both images carry their commit and build time. The bot writes its status (commit, uptime, ping, servers, memory) to the database once a minute, and the dashboard shows it together with its own version under Info → System. Shop items (backgrounds, avatar frames and progress bars) are stored as files next to the dashboard.
 
+### Environment variables
+
+The stack takes its settings from the variables in [`stack.env.example`](stack.env.example) and passes them on to the bot, the dashboard and the scheduler. Settings both use, like the tag limits, are read from one variable, so they always match.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `APP_URL` | – | Required. Public address of the dashboard, also used for links the bot posts |
+| `APP_KEY` | – | Required. Encrypts sessions and cookies |
+| `APP_LOCALE` | `en` | Dashboard language for guests whose browser language isn't offered |
+| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` | – | Required. OAuth2 app for signing in to the dashboard; its redirects must contain `APP_URL/auth/discord/callback` |
+| `DISCORD_BOT_TOKEN` | – | Required. Bot token, used by the bot and by the dashboard for Discord requests |
+| `DB_HOST` / `DB_PORT` | `host.docker.internal` / `3306` | MySQL server |
+| `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | `shiori` / – / – | Database and its login |
+| `OWNER_ID` | – | Required. Discord ID of the bot owner, who gets `/system` and the owner area of the dashboard |
+| `CURRENCY` | `Credits` | Name of the currency |
+| `CONTACT_EMAIL` | `justin.lys26@gmail.com` | Contact address on the info page |
+| `SUPPORT_INVITE` | – | Invite link of the support server, shown as a button in `/invite`, on the info page and under owner messages |
+| `DEEPL_API_KEY` | – | Translates owner messages, see [Messages to users](#messages-to-users). A free key (ending in `:fx`) is enough |
+| `TAG_REPORT_CHANNEL` | – | Channel that gets reported tags, empty to turn reports off |
+| `LOG_CHANNEL` | Shiori's log channel | Channel for the bot's log, e.g. when it joins or leaves a server |
+| `TOPGG_WEBHOOK_SECRET` | – | Secret of the Top.gg webhook that pays vote rewards |
+| `TOPGG_TOKEN` | – | Top.gg API token for the command list and the server count |
+| `TOPGG_VOTE_REWARD` | `200` | Credits per vote |
+| `DAILY_REWARD` / `DAILY_STREAK_BONUS` | `100` / `10` | Credits for `/daily` and the bonus per day of the streak |
+| `LEVELUP_REWARD` | `25` | Credits per new global level, multiplied by the level |
+| `XP_COOLDOWN` | `60` | Seconds until a member can earn XP again |
+| `XP_MIN` / `XP_MAX` | `15` / `25` | XP per message, chosen at random in this range |
+| `TAG_FREE_LIMIT` | `10` | Tags everyone can create for free |
+| `TAG_SLOT_SIZE` / `TAG_SLOT_PRICE` | `5` / `1000` | Extra tag slots per purchase and their price in credits |
+| `TAG_MAX_LIMIT` | `250` | Most tags anyone can have |
+| `TAG_IMAGE_HOSTS` | `cdn.discordapp.com,media.discordapp.net,i.imgur.com` | Hosts allowed for images in tag embeds, comma separated |
+| `PREMIUM_GUILDS` | – | Server IDs that always have Server Premium, comma separated |
+| `PREMIUM_GUILD_SKUS` | – | SKU IDs of the Server Premium subscription in Discord, comma separated |
+| `STREAM_WEBHOOK_SECRET` | – | Secret for the Twitch and YouTube webhooks, at least 10 characters. Without it stream notifications are off |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | – | Twitch app for live notifications |
+| `YOUTUBE_API_KEY` | – | YouTube API key. Needed to add channels by @handle and to tell live streams from uploads |
+| `STREAMS_FREE_LIMIT` / `STREAMS_PREMIUM_LIMIT` | `5` / `50` | Streamers per server without and with Server Premium |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | – | Cloudflare Turnstile for the captcha on the verification page |
+
 ### Permissions
 
 Shiori is added to servers with the scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Mention Everyone, Manage Messages, Manage Channels, Manage Roles, Manage Server, View Audit Log, Kick Members, Ban Members and Timeout Members. Mention Everyone is only used so that ticket team roles and stream ping roles are pinged even when they are not mentionable; Shiori never pings `@everyone` or `@here`.
