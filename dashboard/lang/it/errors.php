@@ -7,6 +7,8 @@ return [
     '403_text' => 'Non hai il permesso di vedere questa pagina. Forse ti manca un ruolo sul server.',
     '404_title' => 'Pagina non trovata',
     '404_text' => 'Questa pagina non esiste, oppure Shiori non è più nel server.',
+    '413_title' => 'File troppo grande',
+    '413_text' => 'Il file è troppo grande. Scegline uno più piccolo e riprova.',
     '419_title' => 'Sessione scaduta',
     '419_text' => 'La pagina è rimasta aperta troppo a lungo. Ricaricala e riprova.',
     '429_title' => 'Troppe richieste',

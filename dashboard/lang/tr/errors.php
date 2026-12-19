@@ -7,6 +7,8 @@ return [
     '403_text' => 'Bu sayfayı görme iznin yok. Sunucuda bir rolün eksik olabilir.',
     '404_title' => 'Sayfa bulunamadı',
     '404_text' => 'Bu sayfa yok ya da Shiori artık sunucuda değil.',
+    '413_title' => 'Dosya çok büyük',
+    '413_text' => 'Yüklenen dosya çok büyük. Daha küçük bir dosya seç ve tekrar dene.',
     '419_title' => 'Oturum süresi doldu',
     '419_text' => 'Sayfa çok uzun süre açık kaldı. Yenile ve tekrar dene.',
     '429_title' => 'Çok fazla istek',

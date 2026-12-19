@@ -28,7 +28,7 @@ class ErrorPagesTest extends TestCase
     {
         Route::get('/fails/{code}', fn (int $code) => abort($code));
 
-        foreach ([400 => '4xx', 401 => '4xx', 402 => '4xx', 405 => '4xx', 422 => '4xx', 502 => '500', 504 => '500'] as $code => $texts) {
+        foreach ([400 => '4xx', 401 => '4xx', 402 => '4xx', 405 => '4xx', 413 => '413', 422 => '4xx', 502 => '500', 504 => '500'] as $code => $texts) {
             $this->get('/fails/'.$code)->assertStatus($code)
                 ->assertSee('<title>'.$code.' · Shiori</title>', false)
                 ->assertSee(__('errors.'.$texts.'_title'), false);

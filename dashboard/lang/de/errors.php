@@ -7,6 +7,8 @@ return [
     '403_text' => 'Du hast keine Berechtigung für diese Seite. Vielleicht fehlt dir auf dem Server eine Rolle.',
     '404_title' => 'Seite nicht gefunden',
     '404_text' => 'Diese Seite gibt es nicht, oder Shiori ist nicht mehr auf dem Server.',
+    '413_title' => 'Datei zu groß',
+    '413_text' => 'Der Upload ist zu groß. Nimm eine kleinere Datei und versuch es nochmal.',
     '419_title' => 'Sitzung abgelaufen',
     '419_text' => 'Die Seite war zu lange offen. Lade sie neu und versuch es nochmal.',
     '429_title' => 'Zu viele Anfragen',

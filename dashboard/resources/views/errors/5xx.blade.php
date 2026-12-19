@@ -1,1 +1,5 @@
-<x-layouts.error :code="$exception->getStatusCode()" :title="__('errors.500_title')" :text="__('errors.500_text')" />
+@php
+    $code = $exception->getStatusCode();
+    $texts = Lang::has("errors.{$code}_title") ? $code : '500';
+@endphp
+<x-layouts.error :code="$code" :title="__('errors.'.$texts.'_title')" :text="__('errors.'.$texts.'_text')" />

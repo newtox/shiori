@@ -7,6 +7,8 @@ return [
     '403_text' => 'Nie masz uprawnień do tej strony. Może brakuje ci roli na serwerze.',
     '404_title' => 'Nie znaleziono strony',
     '404_text' => 'Ta strona nie istnieje albo Shiori nie ma już na serwerze.',
+    '413_title' => 'Plik jest za duży',
+    '413_text' => 'Przesyłany plik jest za duży. Wybierz mniejszy i spróbuj ponownie.',
     '419_title' => 'Sesja wygasła',
     '419_text' => 'Strona była otwarta zbyt długo. Odśwież ją i spróbuj ponownie.',
     '429_title' => 'Zbyt wiele żądań',

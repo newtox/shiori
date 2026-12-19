@@ -7,6 +7,8 @@ return [
     '403_text' => 'Bạn không có quyền xem trang này. Có thể bạn thiếu một vai trò trên máy chủ.',
     '404_title' => 'Không tìm thấy trang',
     '404_text' => 'Trang này không tồn tại, hoặc Shiori không còn ở trên máy chủ.',
+    '413_title' => 'Tệp quá lớn',
+    '413_text' => 'Tệp tải lên quá lớn. Hãy chọn tệp nhỏ hơn và thử lại.',
     '419_title' => 'Phiên đã hết hạn',
     '419_text' => 'Trang đã mở quá lâu. Hãy tải lại và thử lại.',
     '429_title' => 'Quá nhiều yêu cầu',
