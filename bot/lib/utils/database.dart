@@ -83,6 +83,24 @@ Future<String> getString(User user, String dbString) async {
   return '';
 }
 
+/// A text in the user's bot language, English if they never picked one.
+/// Unlike [getString] it doesn't create a row for the user.
+Future<String> getUserString(Snowflake userId, String key) async {
+  try {
+    final language = await withConnection((connection) async {
+      final rows = await connection.query(
+          'SELECT `language` FROM `users` WHERE `id` = ? LIMIT 1;',
+          [userId.toString()]);
+      return rows.isEmpty ? null : textOrNull(rows.first['language']);
+    });
+    return await _translation(
+        language == null || language.isEmpty ? 'en_us' : language, key);
+  } catch (e) {
+    print('Error in getUserString: $e');
+    return _translation('en_us', key);
+  }
+}
+
 /// A text in the server's language, English if it has none or the database can't be reached.
 Future<String> getGuildString(String guildId, String key) async {
   try {

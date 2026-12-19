@@ -89,6 +89,10 @@ The bot owner manages the blacklist on the dashboard's administration page. Bloc
 
 The bot owner can add or remove credits and give or take away shop items, in Discord with `/system credits`, `/system give-item` and `/system take-item` or on the dashboard's administration page under **Users**, where you pick someone from the list or search by name or Discord ID. The balance never drops below 0; items that are taken away are unequipped. Retired and exclusive items can be given too. Every change shows up in the user's `/credits` history. `/system active-users` and that list show the users who run the most commands.
 
+### Messages to users
+
+The bot owner can send users a direct message from Shiori, in Discord with `/system message` or on the dashboard's administration page under **Messages**. In Discord you pick the user with @ or paste their ID, then write the text in a window that allows several lines. On the dashboard you search by name, like for event invites, or paste a Discord ID, and can send to up to 25 users at once. A user's page also has a button that opens the form with them already added. Both send the same embed: the title and the note that replies don't arrive are in the language the user picked for Shiori, and there is a button to the support server if `SUPPORT_INVITE` is set. Users whose DMs are closed or who share no server with Shiori are reported back.
+
 ### Moderation
 
 For moderation, Shiori needs the permissions **Kick Members**, **Ban Members**, **Moderate Members** and **View Audit Log**. New invites ask for them; on servers where Shiori already is, give them to her role. Her role has to be above the roles of the members it should moderate.

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\GuildMembers;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class DashboardUser extends Authenticatable
@@ -54,6 +56,39 @@ class DashboardUser extends Authenticatable
         return BotUser::firstOrNew(['id' => (string) $this->id], [
             'language' => BotUser::DEFAULT_LANGUAGE,
             'color' => BotUser::DEFAULT_COLOR,
+        ]);
+    }
+
+    /**
+     * Finds dashboard users whose username or display name contains the text, sorted by username.
+     *
+     * @param  list<string>  $exclude  User IDs to leave out.
+     * @return Collection<int, self>
+     */
+    public static function search(string $text, array $exclude = [], int $limit = 10): Collection
+    {
+        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($text)).'%';
+
+        return self::query()
+            ->where(fn ($query) => $query->where('username', 'like', $like)->orWhere('global_name', 'like', $like))
+            ->whereNotIn('id', $exclude)
+            ->orderBy('username')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Returns the user as the dashboard shows them: ID, name, username and avatar.
+     *
+     * @return array{id: string, name: string, username: string, avatar: string}
+     */
+    public function card(): array
+    {
+        return GuildMembers::userCard([
+            'id' => (string) $this->id,
+            'username' => $this->username,
+            'global_name' => $this->global_name,
+            'avatar' => $this->avatar,
         ]);
     }
 }

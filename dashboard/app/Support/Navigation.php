@@ -93,6 +93,7 @@ class Navigation
             self::item(route('admin.reports'), 'alert', __('admin.reports_title'), request()->routeIs('admin.reports')),
             self::item(route('admin.backgrounds'), 'card', __('admin.backgrounds_title'), request()->routeIs('admin.backgrounds')),
             self::item(route('admin.users'), 'users', __('admin.users_page_title'), request()->routeIs('admin.users', 'admin.user')),
+            self::item(route('admin.messages'), 'mail', __('admin.messages_title'), request()->routeIs('admin.messages')),
             self::item(route('admin.blacklist'), 'lock', __('admin.blacklist_title'), request()->routeIs('admin.blacklist')),
             self::item(route('admin.premium'), 'sparkles', __('admin.premium_title'), request()->routeIs('admin.premium')),
         ], collapsible: false)];

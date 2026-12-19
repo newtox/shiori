@@ -84,19 +84,9 @@ class AdminUsers extends Component
         if (mb_strlen($search) < 2 || preg_match('/^\d+$/', $search)) {
             return [];
         }
-        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
 
-        return DashboardUser::query()
-            ->where(fn ($query) => $query->where('username', 'like', $like)->orWhere('global_name', 'like', $like))
-            ->orderBy('username')
-            ->limit(10)
-            ->get()
-            ->map(fn (DashboardUser $user) => GuildMembers::userCard([
-                'id' => (string) $user->id,
-                'username' => $user->username,
-                'global_name' => $user->global_name,
-                'avatar' => $user->avatar,
-            ]))
+        return DashboardUser::search($search)
+            ->map(fn (DashboardUser $user) => $user->card())
             ->all();
     }
 }

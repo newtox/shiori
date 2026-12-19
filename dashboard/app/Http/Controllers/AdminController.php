@@ -46,6 +46,13 @@ class AdminController extends Controller
                     'badge' => __('admin.overview_active_users', ['count' => number_format($activeUsers, 0, '', "\u{00A0}")]),
                 ],
                 [
+                    'route' => 'admin.messages',
+                    'icon' => 'mail',
+                    'title' => __('admin.messages_title'),
+                    'description' => __('admin.messages_description'),
+                    'badge' => __('admin.messages_badge'),
+                ],
+                [
                     'route' => 'admin.backgrounds',
                     'icon' => 'card',
                     'title' => __('admin.backgrounds_title'),

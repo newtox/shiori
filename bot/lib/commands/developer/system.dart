@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:shiori/services/developer.dart';
 import 'package:shiori/services/economy.dart' as economy;
 import 'package:shiori/services/levels.dart';
+import 'package:shiori/services/owner_messages.dart';
 import 'package:shiori/services/structure.dart';
 import 'package:shiori/utils/config.dart';
 import 'package:shiori/utils/database.dart';
@@ -818,6 +819,90 @@ final _structure = ChatCommand(
   },
 );
 
+final _message = ChatCommand(
+  'message',
+  'Send a user a direct message from Shiori.',
+  localizedDescriptions: {
+    Locale.da: 'Send en bruger en direkte besked fra Shiori.',
+    Locale.de: 'Einem Nutzer eine Direktnachricht von Shiori schicken.',
+    Locale.enUs: 'Send a user a direct message from Shiori.',
+    Locale.esEs: 'Enviar a un usuario un mensaje directo de Shiori.',
+    Locale.fr: 'Envoyer un message privé de Shiori à un utilisateur.',
+    Locale.ru: 'Отправить пользователю личное сообщение от Shiori.',
+    Locale.hi: 'किसी उपयोगकर्ता को Shiori की ओर से सीधा संदेश भेजें।',
+    Locale.zhCn: '以 Shiori 的身份给用户发送私信。',
+    Locale.ja: 'Shiori からユーザーに DM を送ります。',
+    Locale.ko: 'Shiori 이름으로 사용자에게 DM을 보냅니다.',
+    Locale.es419: 'Enviar a un usuario un mensaje directo de Shiori.',
+    Locale.ptBr: 'Enviar a um usuário uma mensagem direta da Shiori.',
+    Locale.tr: 'Bir kullanıcıya Shiori üzerinden özel mesaj gönder.',
+    Locale.pl: 'Wyślij użytkownikowi prywatną wiadomość od Shiori.',
+    Locale.it: 'Invia a un utente un messaggio diretto da Shiori.',
+    Locale.uk: 'Надіслати користувачеві особисте повідомлення від Shiori.',
+    Locale.vi: 'Gửi tin nhắn riêng từ Shiori cho một người dùng.',
+    Locale.th: 'ส่งข้อความส่วนตัวจาก Shiori ถึงผู้ใช้',
+    Locale.zhTw: '以 Shiori 的身分傳私訊給使用者。',
+  },
+  (
+    ChatContext context,
+    @Description('The user. Pick them with @ or paste their ID.', {
+      Locale.da: 'Brugeren. Vælg med @ eller indsæt deres ID.',
+      Locale.de: 'Der Nutzer. Mit @ auswählen oder die ID einfügen.',
+      Locale.enUs: 'The user. Pick them with @ or paste their ID.',
+      Locale.esEs: 'El usuario. Elígelo con @ o pega su ID.',
+      Locale.fr: 'L\'utilisateur. Choisis-le avec @ ou colle son ID.',
+      Locale.ru: 'Пользователь. Выбери через @ или вставь ID.',
+      Locale.hi: 'उपयोगकर्ता। @ से चुनें या उनकी ID चिपकाएँ।',
+      Locale.zhCn: '用户。用 @ 选择或粘贴其 ID。',
+      Locale.ja: 'ユーザー。@ で選ぶか ID を貼り付けます。',
+      Locale.ko: '사용자. @로 고르거나 ID를 붙여 넣으세요.',
+      Locale.es419: 'El usuario. Elígelo con @ o pega su ID.',
+      Locale.ptBr: 'O usuário. Escolha com @ ou cole o ID.',
+      Locale.tr: 'Kullanıcı. @ ile seç ya da ID\'sini yapıştır.',
+      Locale.pl: 'Użytkownik. Wybierz przez @ albo wklej ID.',
+      Locale.it: 'L\'utente. Sceglilo con @ o incolla il suo ID.',
+      Locale.uk: 'Користувач. Вибери через @ або встав ID.',
+      Locale.vi: 'Người dùng. Chọn bằng @ hoặc dán ID.',
+      Locale.th: 'ผู้ใช้ เลือกด้วย @ หรือวาง ID',
+      Locale.zhTw: '使用者。用 @ 選擇或貼上 ID。',
+    })
+    User target,
+  ) async {
+    final user = context.user;
+    if (target.isBot) {
+      await replyError(context, 'system_message_bot');
+      return;
+    }
+
+    final name = target.globalName ?? target.username;
+    final title = await localized(user, 'system_message_modal', {'&user': name});
+    // Discord rejects modal titles longer than 45 characters.
+    final modal = await (context as InteractionChatContext).getModal(
+      title: title.length > 45 ? '${title.substring(0, 44)}…' : title,
+      components: [
+        TextInputBuilder(
+          customId: 'text',
+          style: TextInputStyle.paragraph,
+          label: await getString(user, 'system_message_label'),
+          maxLength: ownerMessageMaxLength,
+          isRequired: true,
+        ),
+      ],
+    );
+    await modal.acknowledge(level: ResponseLevel.hint);
+
+    final sent =
+        await sendOwnerMessage(context.client, target.id, modal['text'] ?? '');
+    if (sent) {
+      await replySuccess(modal, 'system_message_sent',
+          replace: {'&user': target.mention}, level: ResponseLevel.hint);
+    } else {
+      await replyError(modal, 'system_message_failed',
+          replace: {'&user': target.mention});
+    }
+  },
+);
+
 final system = ChatGroup(
   'system',
   'Internal tools for Shiori.',
@@ -848,6 +933,7 @@ final system = ChatGroup(
     _skid,
     _listRoles,
     _structure,
+    _message,
     _credits,
     _giveItem,
     _takeItem,
