@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mysql1/mysql1.dart';
 import 'package:nyxx/nyxx.dart';
 import 'package:nyxx_commands/nyxx_commands.dart';
@@ -41,6 +43,8 @@ const _modalCommands = {'tag create', 'tag edit', 'system eval', 'system message
 const _joinColor = '#57f287';
 
 const _leaveColor = '#ed4245';
+
+const _clearInterval = Duration(days: 1);
 
 const _removalCheckDelay = Duration(seconds: 3);
 
@@ -152,13 +156,14 @@ CommandsPlugin setupCommandHandler(CommandsPlugin commands) {
 }
 
 /// Runs once the bot is connected: on the first connect it remembers the start time and syncs
-/// Discord store purchases, then it sets the status and removes data of servers the bot was removed from.
+/// Discord store purchases, then it sets the status and cleans up servers the bot was removed from.
 void setupReadyHandler(NyxxGateway client) async {
   client.onReady.listen((event) async {
     if (!isBotReady) {
       botStartTime = DateTime.now();
       isBotReady = true;
       syncEntitlements(client);
+      Timer.periodic(_clearInterval, (_) => clearOldGuilds(client));
     }
 
     print(
@@ -321,7 +326,8 @@ void setupGuildMemberRemoveHandler(NyxxGateway client) async {
   });
 }
 
-/// Logs when the bot leaves a server. Servers that are only unavailable during a Discord outage are skipped.
+/// Marks the server's data for deletion and logs it when the bot leaves a server.
+/// Servers that are only unavailable during a Discord outage are skipped.
 void setupGuildDeleteHandler(NyxxGateway client) async {
   client.onGuildDelete.listen((event) async {
     try {
@@ -330,6 +336,7 @@ void setupGuildDeleteHandler(NyxxGateway client) async {
       final id = event.guild.id;
       final known = _knownGuilds.remove(id);
       currentGuildIds.remove(id);
+      await markGuildLeft(id);
 
       final name = event.deletedGuild?.name ?? known?.$1 ?? id.toString();
       final members = known == null ? '' : ' which had ${known.$2} members';

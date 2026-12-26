@@ -116,6 +116,7 @@ class Guild extends Model
             'raid_kick' => 'boolean',
             'raid_level' => 'boolean',
             'raid_until' => 'datetime',
+            'left_at' => 'datetime',
             'min_account_age' => 'integer',
             'readonly_threads' => 'boolean',
             'ticket_limit' => 'integer',

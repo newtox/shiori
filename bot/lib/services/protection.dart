@@ -366,7 +366,7 @@ Future<void> _startRaid(NyxxGateway client, Guild guild,
 /// Ends raid mode on servers where it ran out and restores their old verification level.
 Future<void> _endRaids(NyxxGateway client) async {
   final rows = await withConnection((connection) => connection.query(
-      'SELECT * FROM `guilds` WHERE `raid_until` IS NOT NULL AND `raid_until` <= UTC_TIMESTAMP();'));
+      'SELECT * FROM `guilds` WHERE `raid_until` IS NOT NULL AND `raid_until` <= UTC_TIMESTAMP() AND `left_at` IS NULL;'));
 
   for (final row in rows) {
     final guildId = Snowflake.parse(row['id'].toString());

@@ -150,7 +150,7 @@ class Announcer
                 ? $subscription->end_action
                 : ($guild?->stream_end_action ?? 'keep');
 
-            if (! $announcement->message_id || $action === 'keep') {
+            if (! $announcement->message_id || $action === 'keep' || $guild?->left_at) {
                 continue;
             }
 
@@ -275,7 +275,7 @@ class Announcer
     }
 
     /**
-     * Posts the announcement for one subscription, unless it was already posted.
+     * Posts the announcement for one subscription, unless it was already posted or the bot left the server.
      * Fills in the message template and mentions the notify role. With Server Premium,
      * the subscription's own channel, message and role are used instead of the server's.
      *
@@ -289,6 +289,9 @@ class Announcer
     private function announce(StreamSubscription $subscription, StreamSource $source, string $itemId, string $kind, array $details, bool $premium): void
     {
         $guild = Guild::find($subscription->guild);
+        if ($guild?->left_at) {
+            return;
+        }
         $channel = ($premium && $subscription->channel) ? $subscription->channel : $guild?->stream;
         if (! $guild || ! $channel) {
             return;

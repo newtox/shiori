@@ -265,7 +265,9 @@ Future<void> _expire(NyxxGateway client) async {
     await connection.query(
         "UPDATE `mod_cases` SET `active` = 0 WHERE `type` = 'timeout' AND `active` = 1 AND `expires_at` <= UTC_TIMESTAMP();");
     final rows = await connection.query(
-        "SELECT * FROM `mod_cases` WHERE `type` = 'ban' AND `active` = 1 AND `expires_at` IS NOT NULL AND `expires_at` <= UTC_TIMESTAMP() LIMIT 20;");
+        "SELECT * FROM `mod_cases` WHERE `type` = 'ban' AND `active` = 1 AND `expires_at` IS NOT NULL AND `expires_at` <= UTC_TIMESTAMP() "
+        // Bans of servers the bot left wait until it's back. BINARY because guilds can have another collation.
+        'AND BINARY `guild` NOT IN (SELECT BINARY `id` FROM `guilds` WHERE `left_at` IS NOT NULL) LIMIT 20;');
     return rows.map(ModCase.fromRow).toList();
   });
 

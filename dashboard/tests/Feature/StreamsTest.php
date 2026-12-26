@@ -448,6 +448,23 @@ class StreamsTest extends TestCase
         $this->assertCount(1, $this->discordPosts);
     }
 
+    public function test_servers_the_bot_left_get_no_announcements(): void
+    {
+        $guild = $this->guild();
+        $guild->forceFill(['left_at' => now()])->save();
+        $source = $this->twitchSource();
+        StreamSubscription::create(['guild' => self::GUILD, 'stream_source_id' => $source->id]);
+        $payload = ['subscription' => ['type' => 'stream.online'], 'event' => ['id' => 'stream-3', 'broadcaster_user_id' => '42', 'started_at' => now()->toIso8601String()]];
+
+        $this->twitchRequest('notification', $payload)->assertNoContent();
+        $this->assertCount(0, $this->discordPosts);
+
+        $guild->forceFill(['left_at' => null])->save();
+        $source->update(['live_item' => null]);
+        $this->twitchRequest('notification', array_replace_recursive($payload, ['event' => ['id' => 'stream-4']]))->assertNoContent();
+        $this->assertCount(1, $this->discordPosts);
+    }
+
     public function test_premium_settings_are_only_saved_for_premium_servers(): void
     {
         $this->login();
