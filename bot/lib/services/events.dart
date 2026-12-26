@@ -42,8 +42,6 @@ const _joinColor = '#57f287';
 
 const _leaveColor = '#ed4245';
 
-const _commandColor = '#7289da';
-
 const _removalCheckDelay = Duration(seconds: 3);
 
 const _removalWindow = Duration(seconds: 30);
@@ -389,23 +387,7 @@ void setupCommandPreCallHandler(
   });
 }
 
-/// Logs every used command to the log channel, except the owner's.
-void setupCommandPostCallHandler(
-    CommandsPlugin commands, NyxxGateway client) async {
-  commands.onPostCall.listen((context) async {
-    countCommand(client, context);
-
-    try {
-      if (context.user.id == ownerId) return;
-
-      final user = context.user;
-      final command = context is ChatContext
-          ? context.command.fullName
-          : context.command.name;
-      await _sendLog(client, _commandColor,
-          '${user.globalName ?? user.username} (${user.id}) executed ${bold(command)}.');
-    } catch (e) {
-      print('Error in setupCommandPostCallHandler: $e');
-    }
-  });
+/// Counts every used command and gives XP for it.
+void setupCommandPostCallHandler(CommandsPlugin commands, NyxxGateway client) {
+  commands.onPostCall.listen((context) => countCommand(client, context));
 }
