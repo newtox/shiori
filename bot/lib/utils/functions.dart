@@ -78,6 +78,8 @@ String generateCommands(String category) {
   return commandsListed;
 }
 
+Timer? _statusTimer;
+
 /// Picks a status from the list every two minutes. The list currently has one entry.
 void randomStatus(ReadyEvent event) {
   final List<Map<String, dynamic>> options = [
@@ -89,8 +91,11 @@ void randomStatus(ReadyEvent event) {
     }
   ];
 
+  // Discord sends Ready again after a reconnect, the old timer would keep running next to the new one.
+  _statusTimer?.cancel();
   try {
-    Timer.periodic(const Duration(minutes: 2), (Timer timer) {
+    _statusTimer =
+        Timer.periodic(const Duration(minutes: 2), (Timer timer) {
       final random = Random();
       final statusIndex = random.nextInt(options.length);
 
