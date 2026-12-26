@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Chỉ chủ máy chủ mới có thể xóa toàn bộ dữ liệu.',
     'account_title' => 'Xóa dữ liệu của tôi',
     'account_description' => 'Xóa mọi thứ Shiori lưu về bạn và thông tin đăng nhập bảng điều khiển của bạn.',
-    'account_deletes' => 'Bị xóa: ngôn ngữ và màu của bạn, cấp độ của bạn trên mọi máy chủ, credit, hình nền, tag của bạn (trên mọi máy chủ), bài starboard của bạn, kháng nghị gỡ cấm và thông tin đăng nhập bảng điều khiển.',
+    'account_deletes' => 'Bị xóa: ngôn ngữ và màu của bạn, cấp độ của bạn trên mọi máy chủ, credit, hình nền, tag của bạn (trên mọi máy chủ), bài starboard của bạn, kháng nghị gỡ cấm, tin nhắn của bạn với chủ bot và thông tin đăng nhập bảng điều khiển.',
     'account_anonymized' => 'Ẩn danh hóa: tin nhắn của bạn trong bản ghi ticket vẫn còn cho các máy chủ, nhưng không có tên, ID và avatar của bạn.',
     'account_keeps' => 'Giữ lại: các vụ kiểm duyệt mà máy chủ đã tạo về bạn, và hồ sơ mua hàng từ Discord. Các giao dịch mua không được hoàn tiền.',
     'account_button' => 'Xóa dữ liệu của tôi',

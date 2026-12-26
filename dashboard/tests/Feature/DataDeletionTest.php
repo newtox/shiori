@@ -10,6 +10,7 @@ use App\Models\DashboardUser;
 use App\Models\Guild;
 use App\Models\MemberLevel;
 use App\Models\ModCase;
+use App\Models\OwnerMessage;
 use App\Models\ServerTag;
 use App\Models\StreamSource;
 use App\Models\StreamSubscription;
@@ -182,6 +183,9 @@ class DataDeletionTest extends TestCase
         $tag = Tag::create(['name' => 'hallo', 'owner' => self::USER, 'content' => 'Hi']);
         TagGuildBlock::create(['guild' => self::GUILD, 'tag_id' => $tag->id]);
         ServerTag::create(['guild' => self::GUILD, 'name' => 'regeln', 'content' => 'Seid nett.', 'created_by' => self::USER]);
+        OwnerMessage::create(['user_id' => self::USER, 'from_owner' => true, 'content' => 'Hallo']);
+        OwnerMessage::create(['user_id' => self::USER, 'from_owner' => false, 'content' => 'Hi']);
+        OwnerMessage::create(['user_id' => '555', 'from_owner' => true, 'content' => 'Hallo']);
         $ticket = $this->ticket(self::GUILD, self::USER, 2);
         UnbanAppeal::create(['guild' => self::GUILD, 'user_id' => self::USER, 'reason' => 'Bitte.']);
         $this->modCase(self::GUILD, self::USER, 2);
@@ -198,6 +202,7 @@ class DataDeletionTest extends TestCase
         $this->assertSame(0, Tag::count());
         $this->assertSame(0, TagGuildBlock::count());
         $this->assertNull(ServerTag::sole()->created_by);
+        $this->assertSame(['555'], OwnerMessage::pluck('user_id')->all());
         $this->assertSame(1, UnbanAppeal::count());
         $this->assertSame(3, ModCase::count());
         $this->assertGuest();

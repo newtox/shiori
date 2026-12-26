@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Solo el propietario del servidor puede eliminar todos los datos.',
     'account_title' => 'Eliminar mis datos',
     'account_description' => 'Elimina todo lo que Shiori guardó sobre ti y tu acceso al panel.',
-    'account_deletes' => 'Se borran: tu idioma y color, tus niveles en todos los servidores, créditos, fondos, tus tags (en todos los servidores), tus publicaciones del starboard, solicitudes de desbaneo y tu acceso al panel.',
+    'account_deletes' => 'Se borran: tu idioma y color, tus niveles en todos los servidores, créditos, fondos, tus tags (en todos los servidores), tus publicaciones del starboard, solicitudes de desbaneo, tus mensajes con el dueño del bot y tu acceso al panel.',
     'account_anonymized' => 'Se anonimizan: tus mensajes en el historial de tickets se conservan para los servidores, pero sin nombre, ID ni avatar.',
     'account_keeps' => 'Se conservan: los casos de moderación que los servidores crearon sobre ti y los comprobantes de compra de Discord. Las compras no se reembolsan.',
     'account_button' => 'Eliminar mis datos',

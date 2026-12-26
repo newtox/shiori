@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Tüm verileri sadece sunucu sahibi silebilir.',
     'account_title' => 'Verilerimi sil',
     'account_description' => 'Shiori\'un senin hakkında sakladığı her şeyi ve panel girişini sil.',
-    'account_deletes' => 'Silinenler: dilin ve rengin, tüm sunuculardaki seviyelerin, kredilerin, arka planların, tag\'lerin (tüm sunucularda), starboard gönderilerin, yasak itirazların ve panel girişin.',
+    'account_deletes' => 'Silinenler: dilin ve rengin, tüm sunuculardaki seviyelerin, kredilerin, arka planların, tag\'lerin (tüm sunucularda), starboard gönderilerin, yasak itirazların, bot sahibiyle mesajların ve panel girişin.',
     'account_anonymized' => 'Anonimleştirilenler: ticket kayıtlarındaki mesajların sunucular için kalır ama adın, ID\'n ve avatarın olmadan.',
     'account_keeps' => 'Saklananlar: sunucuların senin hakkında oluşturduğu moderasyon vakaları ve Discord satın alma kayıtları. Satın alımlar iade edilmez.',
     'account_button' => 'Verilerimi sil',

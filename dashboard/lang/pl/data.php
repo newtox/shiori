@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Tylko właściciel serwera może usunąć wszystkie dane.',
     'account_title' => 'Usuń moje dane',
     'account_description' => 'Usuń wszystko, co Shiori zapisała o tobie, oraz swoje logowanie do panelu.',
-    'account_deletes' => 'Usunięte: twój język i kolor, twoje poziomy na wszystkich serwerach, kredyty, tła, twoje tagi (na wszystkich serwerach), twoje posty starboardu, odwołania od banów i logowanie do panelu.',
+    'account_deletes' => 'Usunięte: twój język i kolor, twoje poziomy na wszystkich serwerach, kredyty, tła, twoje tagi (na wszystkich serwerach), twoje posty starboardu, odwołania od banów, twoje wiadomości z właścicielem bota i logowanie do panelu.',
     'account_anonymized' => 'Zanonimizowane: twoje wiadomości w zapisach ticketów zostają dla serwerów, ale bez twojej nazwy, ID i awatara.',
     'account_keeps' => 'Zachowane: sprawy moderacyjne, które serwery utworzyły na twój temat, oraz zapisy zakupów z Discorda. Zakupy nie są zwracane.',
     'account_button' => 'Usuń moje dane',

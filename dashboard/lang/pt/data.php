@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Só o dono do servidor pode apagar todos os dados.',
     'account_title' => 'Apagar meus dados',
     'account_description' => 'Apague tudo o que a Shiori guardou sobre você e seu login no painel.',
-    'account_deletes' => 'Apagado: seu idioma e cor, seus níveis em todos os servidores, créditos, fundos, suas tags (em todos os servidores), seus posts do starboard, pedidos de desbanimento e seu login no painel.',
+    'account_deletes' => 'Apagado: seu idioma e cor, seus níveis em todos os servidores, créditos, fundos, suas tags (em todos os servidores), seus posts do starboard, pedidos de desbanimento, suas mensagens com o dono do bot e seu login no painel.',
     'account_anonymized' => 'Anonimizado: suas mensagens em transcrições de tickets ficam para os servidores, mas sem seu nome, ID e avatar.',
     'account_keeps' => 'Mantido: casos de moderação que os servidores criaram sobre você e registros de compras do Discord. Compras não são reembolsadas.',
     'account_button' => 'Apagar meus dados',

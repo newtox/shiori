@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Nur der Besitzer des Servers kann alle Daten löschen.',
     'account_title' => 'Meine Daten löschen',
     'account_description' => 'Lösche alles, was Shiori über dich gespeichert hat, und deinen Dashboard-Zugang.',
-    'account_deletes' => 'Gelöscht: deine Sprache und Farbe, deine Levels auf allen Servern, Credits, Hintergründe, deine Tags (auf allen Servern), deine Starboard-Posts, Entbannungsanträge und dein Dashboard-Zugang.',
+    'account_deletes' => 'Gelöscht: deine Sprache und Farbe, deine Levels auf allen Servern, Credits, Hintergründe, deine Tags (auf allen Servern), deine Starboard-Posts, Entbannungsanträge, deine Nachrichten mit dem Bot-Owner und dein Dashboard-Zugang.',
     'account_anonymized' => 'Anonymisiert: deine Nachrichten in Ticket-Verläufen bleiben für die Server erhalten, aber ohne Name, ID und Avatar.',
     'account_keeps' => 'Behalten: Modfälle, die Server zu dir angelegt haben, und die Kaufbelege von Discord. Käufe werden nicht erstattet.',
     'account_button' => 'Meine Daten löschen',

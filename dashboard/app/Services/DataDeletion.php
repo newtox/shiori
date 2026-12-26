@@ -9,6 +9,7 @@ use App\Models\Guild;
 use App\Models\MemberLevel;
 use App\Models\ModAction;
 use App\Models\ModCase;
+use App\Models\OwnerMessage;
 use App\Models\ServerTag;
 use App\Models\StarboardPost;
 use App\Models\StreamSubscription;
@@ -157,7 +158,8 @@ class DataDeletion
     }
 
     /**
-     * Deletes a dashboard user and their data: levels, credits, items, tags, appeals and starboard posts.
+     * Deletes a dashboard user and their data: levels, credits, items, tags, appeals,
+     * starboard posts and messages with the bot owner.
      * Tickets, events and server tags are kept for the servers, but without the user's name and ID.
      */
     public function deleteUser(DashboardUser $user): void
@@ -180,6 +182,7 @@ class DataDeletion
             Verification::query()->where('user_id', $userId)->delete();
             UnbanAppeal::query()->where('user_id', $userId)->delete();
             StarboardPost::query()->where('author_id', $userId)->delete();
+            OwnerMessage::query()->where('user_id', $userId)->delete();
             TicketMessage::query()->where('author_id', $userId)->update([
                 'author_id' => '0',
                 'author_name' => self::DELETED_USER,

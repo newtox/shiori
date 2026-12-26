@@ -79,7 +79,7 @@ We implement reasonable security measures to protect your information:
 - Followed streamers are removed together with the server's settings. Announcement records are deleted after 30 days.
 - While a server uses Shiori, its moderation cases are kept so moderators can see a member's history. You can ask us to delete them.
 - Server levels stay stored even after Shiori leaves a server, so they are still there if she is added again. You can ask us to delete them.
-- Messages with the developer are kept until you ask us to delete them.
+- Messages with the developer are kept until you delete your data or ask us to delete them. Copies in Discord direct messages are not affected.
 - Blocks are kept as long as they are in place, even if you delete your data.
 
 ## Your Rights
@@ -89,7 +89,7 @@ You have the right to:
 - Request correction or deletion of your data
 - Object to or restrict certain processing
 
-You can delete your data yourself in the dashboard under **Profile → Delete my data**. This deletes your settings, your levels on every server, credits, shop items, tags, starboard posts, event invites, verifications, unban appeals and your dashboard login. Server tags and events you created are kept for the servers, but without your ID. Your messages in ticket transcripts are kept for the servers, but without your name, ID and avatar. Moderation cases about you belong to the servers where they happened and are kept; ask the server's team or us if you want them removed. Records of purchases from Discord are kept, and purchases are not refunded by deleting your data; refunds are handled by Discord.
+You can delete your data yourself in the dashboard under **Profile → Delete my data**. This deletes your settings, your levels on every server, credits, shop items, tags, starboard posts, event invites, verifications, unban appeals, messages with the developer and your dashboard login. Server tags and events you created are kept for the servers, but without your ID. Your messages in ticket transcripts are kept for the servers, but without your name, ID and avatar. Moderation cases about you belong to the servers where they happened and are kept; ask the server's team or us if you want them removed. Records of purchases from Discord are kept, and purchases are not refunded by deleting your data; refunds are handled by Discord.
 
 For everything else, contact us using the details below.
 

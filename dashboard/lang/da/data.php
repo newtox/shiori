@@ -17,7 +17,7 @@ return [
     'owner_only' => 'Kun ejeren af serveren kan slette alle data.',
     'account_title' => 'Slet mine data',
     'account_description' => 'Slet alt, hvad Shiori har gemt om dig, og dit dashboard-login.',
-    'account_deletes' => 'Slettet: dit sprog og din farve, dine levels på alle servere, credits, baggrunde, dine tags (på alle servere), dine starboard-opslag, ansøgninger om unban og din adgang til dashboardet.',
+    'account_deletes' => 'Slettet: dit sprog og din farve, dine levels på alle servere, credits, baggrunde, dine tags (på alle servere), dine starboard-opslag, ansøgninger om unban, dine beskeder med botejeren og din adgang til dashboardet.',
     'account_anonymized' => 'Anonymiseres: dine beskeder i ticket-historikken bevares for serverne, men uden navn, ID og avatar.',
     'account_keeps' => 'Beholdes: moderationssager, som servere har oprettet om dig, og købsbeviser fra Discord. Køb refunderes ikke.',
     'account_button' => 'Slet mine data',

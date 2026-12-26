@@ -116,7 +116,7 @@ Messages for the whole server (ticket and verify buttons, ticket logs, raid alar
 - Every settings page can also be reset on its own with the button at the bottom of the page.
 - Only the server owner can delete all data of the server (settings, levels, cases, tickets with transcripts, appeals, verifications, starboard posts and Shiori's AutoMod rules). Shiori then leaves the server.
 - When Shiori is removed from a server, its data is kept for 30 days. If she is added again before that, everything is still there; otherwise it is deleted. Server levels stay. Her own profile picture and banner have to be uploaded again, because Discord forgets them.
-- Users can delete their own data on the Data page of their user settings. Their starboard posts are removed, their ticket messages are kept without name, ID and avatar; moderation cases and purchase records stay.
+- Users can delete their own data on the Data page of their user settings. Their starboard posts and messages with the bot owner are removed, their ticket messages are kept without name, ID and avatar; moderation cases and purchase records stay.
 
 ### Slots
 
