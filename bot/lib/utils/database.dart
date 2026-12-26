@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:mysql1/mysql1.dart';
 import 'package:nyxx/nyxx.dart';
 import 'package:shiori/utils/config.dart';
+import 'package:shiori/utils/connection_pool.dart';
 import 'package:yaml/yaml.dart';
 
 /// How long a server's data is kept after the bot left it.
@@ -171,17 +172,18 @@ Future<void> clearOldGuilds(NyxxGateway client) async {
   }
 }
 
-Future<MySqlConnection> getMySqlConnection() async {
-  return MySqlConnection.connect(ConnectionSettings(
-      host: env['db_host']!,
-      port: int.tryParse(env['db_port'] ?? '') ?? 3306,
-      user: env['db_user'],
-      password: env['db_password'],
-      db: env['db_name'],
-      timeout: const Duration(seconds: 30)));
-}
+final _pool = ConnectionPool(() => MySqlConnection.connect(ConnectionSettings(
+    host: env['db_host']!,
+    port: int.tryParse(env['db_port'] ?? '') ?? 3306,
+    user: env['db_user'],
+    password: env['db_password'],
+    db: env['db_name'],
+    timeout: const Duration(seconds: 30))));
 
-/// Opens a database connection for [action] and always closes it afterwards.
+/// Borrows a database connection from the pool. It has to be closed after use, which gives it back.
+Future<MySqlConnection> getMySqlConnection() => _pool.acquire();
+
+/// Borrows a database connection for [action] and always gives it back afterwards.
 Future<T> withConnection<T>(
   Future<T> Function(MySqlConnection connection) action,
 ) async {
