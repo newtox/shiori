@@ -25,6 +25,7 @@ use App\Services\DataDeletion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -170,6 +171,9 @@ class DataDeletionTest extends TestCase
 
     public function test_user_deletes_their_data(): void
     {
+        Storage::fake('local');
+        Storage::disk('local')->put('avatars/'.self::USER.'-a_1.gif', 'GIF');
+        Storage::disk('local')->put('avatars/555-a_1.gif', 'GIF');
         $user = $this->login();
         $this->serverFixtures();
         BotUser::create(['id' => self::USER, 'language' => 'de_de', 'color' => '#ffffff']);
@@ -197,6 +201,7 @@ class DataDeletionTest extends TestCase
         $this->assertSame(1, UnbanAppeal::count());
         $this->assertSame(3, ModCase::count());
         $this->assertGuest();
+        $this->assertSame(['avatars/555-a_1.gif'], Storage::disk('local')->files('avatars'));
 
         $ticket->refresh();
         $this->assertSame('0', $ticket->user_id);

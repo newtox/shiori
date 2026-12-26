@@ -116,7 +116,6 @@ Artisan::command('premium:bot-profiles', function (BotProfile $profiles, Premium
     $this->info("Reset {$reset} bot profiles.");
 })->purpose('Give Shiori its normal profile back on servers whose Server Premium ran out');
 
-Schedule::command('cards:prune')->hourly()->withoutOverlapping();
 Schedule::command('streams:maintain')->hourly()->withoutOverlapping();
 Schedule::command('premium:bot-profiles')->hourly()->withoutOverlapping();
 Schedule::command('streams:sync')->everyFiveMinutes()->withoutOverlapping();

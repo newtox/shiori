@@ -44,6 +44,25 @@ class CardTest extends TestCase
         $this->assertStringStartsWith("\x89PNG", $response->getContent());
     }
 
+    public function test_old_cached_files_are_deleted_when_a_card_is_requested(): void
+    {
+        if (! function_exists('imagettftext')) {
+            $this->markTestSkipped('GD with FreeType is not installed.');
+        }
+        Storage::fake('local');
+        $this->fakeDiscord();
+        $disk = Storage::disk('local');
+        foreach (['cards/old.gif' => 7, 'cards/new.gif' => 1, 'avatars/1-a_1.gif' => 24 * 8, 'avatars/2-a_1.gif' => 24] as $file => $hours) {
+            $disk->put($file, 'GIF');
+            touch($disk->path($file), now()->subHours($hours)->getTimestamp());
+        }
+
+        $this->get('/card/123456789012345678.png')->assertOk();
+
+        $this->assertSame(['cards/new.gif'], $disk->files('cards'));
+        $this->assertSame(['avatars/2-a_1.gif'], $disk->files('avatars'));
+    }
+
     private function fakeDiscord(): void
     {
         config(['services.discord.bot_token' => 'bot-token']);

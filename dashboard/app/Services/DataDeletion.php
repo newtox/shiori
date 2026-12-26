@@ -21,7 +21,9 @@ use App\Models\TicketType;
 use App\Models\UnbanAppeal;
 use App\Models\Verification;
 use App\Models\WarnRule;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DataDeletion
 {
@@ -192,5 +194,10 @@ class DataDeletion
             DB::table('sessions')->where('user_id', $userId)->delete();
             $user->delete();
         });
+
+        Cache::forget("card:avatar:{$userId}");
+        $disk = Storage::disk('local');
+        $avatars = array_filter($disk->files(ProfileCardData::AVATAR_DIR), fn (string $file) => str_starts_with(basename($file), "{$userId}-"));
+        $disk->delete(array_values($avatars));
     }
 }

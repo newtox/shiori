@@ -8,7 +8,11 @@ use App\Services\ProfileCard;
 use App\Services\ProfileCardData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+
+use function Illuminate\Support\defer;
 
 class CardController extends Controller
 {
@@ -26,6 +30,11 @@ class CardController extends Controller
      */
     public function show(Request $request, string $user, ProfileCardData $data, ProfileCard $card): Response
     {
+        // The files are in this container, the scheduler runs in another one and can't delete them.
+        if (Cache::add('cards:pruned', true, 3600)) {
+            defer(fn () => Artisan::call('cards:prune'));
+        }
+
         $guild = (string) $request->query('guild');
         $guild = preg_match('/^\d{15,22}$/', $guild) === 1 ? $guild : null;
 
