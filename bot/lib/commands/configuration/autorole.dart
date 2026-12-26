@@ -116,6 +116,8 @@ final autorole = ChatGroup('autorole', 'Manage the role new members get.',
           await replyError(context, 'autorole_error',
               details: codeBlock(e.toString(), 'sh'));
           return;
+        } finally {
+          await connection.close();
         }
       }),
       ChatCommand('show', 'Show the current autorole.', localizedDescriptions: {
@@ -139,11 +141,9 @@ final autorole = ChatGroup('autorole', 'Manage the role new members get.',
         Locale.th: 'ดูบทบาทอัตโนมัติปัจจุบัน',
         Locale.zhTw: '顯示目前的自動身分組。'
       }, (ChatContext context) async {
-        final connection = await getMySqlConnection();
-
-        var results = await connection.query(
+        final results = await withConnection((connection) => connection.query(
             'SELECT * FROM `guilds` WHERE `id` = ? LIMIT 1;',
-            [context.guild?.id.toString()]);
+            [context.guild?.id.toString()]));
 
         if (results.first['autorole'] == null) {
           await replyError(context, 'autorole_norole');
@@ -183,20 +183,18 @@ final autorole = ChatGroup('autorole', 'Manage the role new members get.',
         Locale.th: 'ลบบทบาทอัตโนมัติ',
         Locale.zhTw: '移除自動身分組。'
       }, (ChatContext context) async {
-        final connection = await getMySqlConnection();
-
-        var results = await connection.query(
+        final results = await withConnection((connection) => connection.query(
             'SELECT * FROM `guilds` WHERE `id` = ? LIMIT 1;',
-            [context.guild?.id.toString()]);
+            [context.guild?.id.toString()]));
 
         if (results.first['autorole'] == null) {
           await replyError(context, 'autorole_norole');
           return;
         } else {
           try {
-            await connection.query(
+            await withConnection((connection) => connection.query(
                 'UPDATE `guilds` SET `autorole` = ? WHERE `id` = ? LIMIT 1;',
-                [null, context.guild?.id.toString()]);
+                [null, context.guild?.id.toString()]));
 
             await replySuccess(context, 'autorole_reset',
                 level: ResponseLevel.hint);
