@@ -44,6 +44,9 @@ const _joinColor = '#57f287';
 
 const _leaveColor = '#ed4245';
 
+// Members choose their display name themselves, so @everyone in it must never ping.
+final _announcementMentions = AllowedMentions(parse: ['users', 'roles']);
+
 const _clearInterval = Duration(days: 1);
 
 const _removalCheckDelay = Duration(seconds: 3);
@@ -226,7 +229,6 @@ void setupGuildMemberAddHandler(NyxxGateway client) async {
                 .addRole(Snowflake(int.parse(guildSettings['autorole'])));
           } catch (e) {
             print('Failed to add autorole: $e');
-            return;
           }
         }
 
@@ -246,8 +248,9 @@ void setupGuildMemberAddHandler(NyxxGateway client) async {
                 'Default message if welcome_msg is null';
 
             try {
-              await welcomeChannel
-                  .sendMessage(MessageBuilder(content: welcomeMessage));
+              await welcomeChannel.sendMessage(MessageBuilder(
+                  content: welcomeMessage,
+                  allowedMentions: _announcementMentions));
               return;
             } catch (e) {
               print('Failed to send welcome message: $e');
@@ -303,8 +306,9 @@ void setupGuildMemberRemoveHandler(NyxxGateway client) async {
                   'Default message if bye_msg is null';
 
               try {
-                await byeChannel
-                    .sendMessage(MessageBuilder(content: byeMessage));
+                await byeChannel.sendMessage(MessageBuilder(
+                    content: byeMessage,
+                    allowedMentions: _announcementMentions));
                 return;
               } catch (e) {
                 print('Failed to send message: $e');
