@@ -48,7 +48,7 @@ Shiori uses slash commands. Type `/` in Discord to see all of them, for example 
 
 ## How it works
 
-On every push to `main`, a GitHub Action runs the dashboard tests and then builds two Docker images, one for the bot and one for the dashboard, and publishes them to the GitHub Container Registry. The server runs the bot, the dashboard and a scheduler from these images. Both share one MySQL database; secrets are never part of the images.
+On every push to `main`, a GitHub Action runs the dashboard tests and checks the bot's code with `dart analyze`, and then builds two Docker images, one for the bot and one for the dashboard, and publishes them to the GitHub Container Registry. The server runs the bot, the dashboard and a scheduler from these images. Both share one MySQL database; secrets are never part of the images.
 
 Both images carry their commit and build time. The bot writes its status (commit, uptime, ping, servers, memory) to the database once a minute, and the dashboard shows it together with its own version under Info → System. Shop items (backgrounds, avatar frames and progress bars) are stored as files next to the dashboard.
 

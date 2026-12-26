@@ -34,8 +34,19 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/phpunit
 
+  bot:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze
+
   docker:
-    needs: tests
+    needs: [tests, bot]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     strategy:
