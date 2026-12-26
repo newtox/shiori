@@ -156,7 +156,7 @@ class DataDeletion
 
     /**
      * Deletes a dashboard user and their data: levels, credits, items, tags, appeals and starboard posts.
-     * Tickets and events they took part in are kept, but their name is replaced with DELETED_USER.
+     * Tickets, events and server tags are kept for the servers, but without the user's name and ID.
      */
     public function deleteUser(DashboardUser $user): void
     {
@@ -185,6 +185,7 @@ class DataDeletion
             ]);
             Ticket::query()->where('user_id', $userId)->update(['user_id' => '0', 'user_name' => self::DELETED_USER]);
             Ticket::query()->where('closed_by', $userId)->update(['closed_by' => '0', 'closed_by_name' => self::DELETED_USER]);
+            ServerTag::query()->where('created_by', $userId)->update(['created_by' => null]);
             DB::table('guild_events')->where('created_by', $userId)->update(['created_by' => '0']);
             DB::table('guild_event_invites')->where('user_id', $userId)->delete();
             DB::table('guild_event_invites')->where('invited_by', $userId)->update(['invited_by' => '0']);

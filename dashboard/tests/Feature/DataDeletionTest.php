@@ -10,6 +10,7 @@ use App\Models\DashboardUser;
 use App\Models\Guild;
 use App\Models\MemberLevel;
 use App\Models\ModCase;
+use App\Models\ServerTag;
 use App\Models\StreamSource;
 use App\Models\StreamSubscription;
 use App\Models\Tag;
@@ -176,6 +177,7 @@ class DataDeletionTest extends TestCase
         CreditTransaction::create(['user' => self::USER, 'amount' => 100, 'reason' => 'daily']);
         $tag = Tag::create(['name' => 'hallo', 'owner' => self::USER, 'content' => 'Hi']);
         TagGuildBlock::create(['guild' => self::GUILD, 'tag_id' => $tag->id]);
+        ServerTag::create(['guild' => self::GUILD, 'name' => 'regeln', 'content' => 'Seid nett.', 'created_by' => self::USER]);
         $ticket = $this->ticket(self::GUILD, self::USER, 2);
         UnbanAppeal::create(['guild' => self::GUILD, 'user_id' => self::USER, 'reason' => 'Bitte.']);
         $this->modCase(self::GUILD, self::USER, 2);
@@ -191,6 +193,7 @@ class DataDeletionTest extends TestCase
         $this->assertSame(0, CreditTransaction::count());
         $this->assertSame(0, Tag::count());
         $this->assertSame(0, TagGuildBlock::count());
+        $this->assertNull(ServerTag::sole()->created_by);
         $this->assertSame(1, UnbanAppeal::count());
         $this->assertSame(3, ModCase::count());
         $this->assertGuest();
