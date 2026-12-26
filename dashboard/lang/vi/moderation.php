@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Người dùng này không bị ban.',
     'mod_error_permission' => 'Bạn không có quyền Discord cho hành động này.',
     'mod_error_unknown' => 'Đã xảy ra lỗi. Hãy thử lại.',
+    'mod_error_interrupted' => 'Shiori đã khởi động lại trong lúc thực hiện. Hãy kiểm tra trong Discord xem hành động đã được thực hiện chưa.',
     'members_description_member' => 'Mọi thành viên của máy chủ cùng vai trò, cấp độ và hồ sơ.',
     'bot_offline' => 'Shiori đang ngoại tuyến. Kiểm duyệt sẽ hoạt động lại khi bot trực tuyến, nếu không hành động sẽ bị thực hiện trễ.',
 ];

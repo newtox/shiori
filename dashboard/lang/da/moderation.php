@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Denne bruger er ikke bannet.',
     'mod_error_permission' => 'Du har ikke Discord-tilladelsen til denne handling.',
     'mod_error_unknown' => 'Noget gik galt. Prøv igen.',
+    'mod_error_interrupted' => 'Shiori blev genstartet under handlingen. Tjek i Discord, om den blev udført.',
     'members_description_member' => 'Alle medlemmer på serveren med roller, level og deres profil.',
     'bot_offline' => 'Shiori er offline. Moderation virker først igen, når hun er online, ellers ville den blive udført for sent.',
 ];

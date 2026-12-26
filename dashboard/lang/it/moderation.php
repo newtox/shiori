@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Questo utente non è bannato.',
     'mod_error_permission' => 'Non hai il permesso di Discord per questa azione.',
     'mod_error_unknown' => 'Qualcosa è andato storto. Riprova.',
+    'mod_error_interrupted' => 'Shiori è stata riavviata durante l\'azione. Controlla su Discord se è stata eseguita.',
     'members_description_member' => 'Tutti i membri del server con ruoli, livelli e profilo.',
     'bot_offline' => 'Shiori è offline. La moderazione funziona di nuovo quando torna online, altrimenti verrebbe eseguita in ritardo.',
 ];

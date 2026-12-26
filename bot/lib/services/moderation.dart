@@ -33,6 +33,8 @@ final _requiredPermission = {
 
 bool _queueBusy = false;
 
+bool _interruptedChecked = false;
+
 bool _expiryBusy = false;
 
 /// The display name with the username in brackets, or just the username if both are the same.
@@ -198,6 +200,11 @@ Future<void> _handleAuditEntry(
   );
   await postModlog(client, guild, modCase, moderator);
 }
+
+/// Marks dashboard actions as failed that were running when the bot stopped, otherwise the dashboard
+/// would wait for them forever. They aren't repeated, because they may already have been carried out.
+Future<void> _failInterrupted() => withConnection((connection) => connection.query(
+    "UPDATE `mod_actions` SET `status` = 'failed', `error` = 'mod_error_interrupted', `updated_at` = UTC_TIMESTAMP() WHERE `status` = 'running';"));
 
 /// Carries out moderation actions queued by the dashboard, ten at a time, and saves the result.
 Future<void> _processQueue(NyxxGateway client) async {
@@ -682,6 +689,10 @@ void setupModerationHandlers(NyxxGateway client) {
     if (_queueBusy) return;
     _queueBusy = true;
     try {
+      if (!_interruptedChecked) {
+        await _failInterrupted();
+        _interruptedChecked = true;
+      }
       await _processQueue(client);
     } catch (e) {
       print('Error in moderation queue: $e');

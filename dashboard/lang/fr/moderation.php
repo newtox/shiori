@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Cet utilisateur n\'est pas banni.',
     'mod_error_permission' => 'Tu n\'as pas la permission Discord pour cette action.',
     'mod_error_unknown' => 'Une erreur est survenue. Réessaie.',
+    'mod_error_interrupted' => 'Shiori a redémarré pendant l\'action. Vérifie dans Discord si elle a été effectuée.',
     'members_description_member' => 'Tous les membres du serveur avec leurs rôles, niveau et profil.',
     'bot_offline' => 'Shiori est hors ligne. La modération refonctionnera dès son retour, sinon elle serait appliquée en retard.',
 ];

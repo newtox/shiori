@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => '該使用者未被封禁。',
     'mod_error_permission' => '你沒有執行此操作所需的 Discord 許可權。',
     'mod_error_unknown' => '出了點問題，請重試。',
+    'mod_error_interrupted' => '操作期間 Shiori 重新啟動了。請在 Discord 中檢查操作是否已執行。',
     'members_description_member' => '伺服器的所有成員，以及他們的身份組、等級和資料。',
     'bot_offline' => 'Shiori 目前離線。為避免延遲執行，管理操作要等它重新上線後才能使用。',
 ];

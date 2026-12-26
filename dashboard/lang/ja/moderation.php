@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'このユーザーは BAN されていません。',
     'mod_error_permission' => 'この操作に必要な Discord の権限がありません。',
     'mod_error_unknown' => '問題が発生しました。もう一度お試しください。',
+    'mod_error_interrupted' => '操作中に Shiori が再起動しました。実行されたかどうかを Discord で確認してください。',
     'members_description_member' => 'サーバーの全メンバーとロール、レベル、プロフィール。',
     'bot_offline' => 'Shiori はオフラインです。遅れて実行されないよう、モデレーションはオンラインに戻るまで使えません。',
 ];

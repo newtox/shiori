@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Dieser Nutzer ist nicht gebannt.',
     'mod_error_permission' => 'Dir fehlt in Discord die Berechtigung für diese Aktion.',
     'mod_error_unknown' => 'Da ist etwas schiefgelaufen. Versuch es gleich noch mal.',
+    'mod_error_interrupted' => 'Shiori wurde während der Aktion neu gestartet. Prüfe in Discord, ob sie ausgeführt wurde.',
     'members_description_member' => 'Alle Mitglieder des Servers mit Rollen, Level und ihrem Profil.',
     'bot_offline' => 'Shiori ist offline. Moderation geht erst wieder, wenn Shiori online ist, sonst würde sie verspätet ausgeführt.',
 ];

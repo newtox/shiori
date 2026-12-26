@@ -100,6 +100,7 @@ return [
     'mod_error_not_banned' => 'Bu kullanıcı yasaklı değil.',
     'mod_error_permission' => 'Bu işlem için Discord iznin yok.',
     'mod_error_unknown' => 'Bir şeyler ters gitti. Lütfen tekrar dene.',
+    'mod_error_interrupted' => 'İşlem sırasında Shiori yeniden başlatıldı. Uygulanıp uygulanmadığını Discord\'da kontrol et.',
     'members_description_member' => 'Sunucunun tüm üyeleri; rolleri, seviyeleri ve profilleriyle.',
     'bot_offline' => 'Shiori çevrimdışı. Moderasyon tekrar çevrimiçi olduğunda çalışır, aksi halde geç uygulanırdı.',
 ];
