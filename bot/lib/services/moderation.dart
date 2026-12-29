@@ -13,6 +13,8 @@ const modTypes = ['warn', 'timeout', 'untimeout', 'kick', 'ban', 'unban'];
 
 const maxTimeout = Duration(days: 28);
 
+const _unbanRetryTime = Duration(days: 1);
+
 const _colors = {
   'warn': '#fee75c',
   'timeout': '#f57c00',
@@ -281,9 +283,10 @@ Future<void> _expire(NyxxGateway client) async {
   if (bans.isEmpty) return;
   final bot = await client.users.get(client.user.id);
 
+  Future<void> finish(ModCase ban) => withConnection((connection) => connection
+      .query('UPDATE `mod_cases` SET `active` = 0 WHERE `id` = ?;', [ban.id]));
+
   for (final ban in bans) {
-    await withConnection((connection) => connection.query(
-        'UPDATE `mod_cases` SET `active` = 0 WHERE `id` = ?;', [ban.id]));
     try {
       final guild = await client.guilds.get(Snowflake.parse(ban.guild));
       await performAction(
@@ -296,10 +299,25 @@ Future<void> _expire(NyxxGateway client) async {
             ban.guild, 'mod_tempban_expired', {'&number': '${ban.number}'}),
         source: 'automod',
       );
+    } on ModerationException catch (e) {
+      if (e.key == 'mod_error_not_banned') {
+        await finish(ban);
+      } else {
+        await _retryUnban(ban, e.key, finish);
+      }
     } catch (e) {
-      print('Failed to lift temporary ban ${ban.id}: $e');
+      await _retryUnban(ban, e, finish);
     }
   }
+}
+
+/// Keeps the ban active, so the next run tries to lift it again. Gives up a day after it
+/// ended, e.g. because the bot isn't allowed to unban anymore.
+Future<void> _retryUnban(ModCase ban, Object error,
+    Future<void> Function(ModCase ban) finish) async {
+  print('Failed to lift temporary ban ${ban.id}: $error');
+  final overdue = DateTime.now().toUtc().difference(ban.expiresAt!);
+  if (overdue > _unbanRetryTime) await finish(ban);
 }
 
 /// Turns input like "1h 30m" (units s, m, h, d, w) into a duration.

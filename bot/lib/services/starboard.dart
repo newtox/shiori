@@ -263,7 +263,9 @@ Future<void> _update(NyxxGateway client, Snowflake guildId, Snowflake channelId,
   final Message message;
   try {
     message = await source.messages.get(messageId);
-  } catch (_) {
+  } on HttpResponseError catch (e) {
+    // Only a missing message is gone for good, other errors can be a short Discord outage.
+    if (e.statusCode != 404) rethrow;
     await _removePost(client, messageId);
     return;
   }

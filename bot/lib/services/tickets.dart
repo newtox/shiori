@@ -80,6 +80,34 @@ Future<int> _openCount(Snowflake guildId, Snowflake userId) =>
       return (rows.first['open'] as num).toInt();
     });
 
+/// Closes the user's open tickets whose channel is gone. Happens when a channel was deleted
+/// while the bot was offline, the ticket would otherwise count towards the limit forever.
+Future<void> _closeDeleted(
+    NyxxGateway client, Snowflake guildId, Snowflake userId) async {
+  final channels = await withConnection((connection) async {
+    final rows = await connection.query(
+        "SELECT `channel_id` FROM `tickets` WHERE `guild` = ? AND `user_id` = ? AND `status` = 'open' AND `channel_id` IS NOT NULL;",
+        [guildId.toString(), userId.toString()]);
+    return [
+      for (final row in rows) Snowflake.parse(textValue(row['channel_id']))
+    ];
+  });
+
+  for (final channelId in channels) {
+    if (_closing.contains(channelId)) continue;
+    try {
+      await client.channels.fetch(channelId);
+    } on HttpResponseError catch (e) {
+      if (e.statusCode == 404) await _markClosed(channelId);
+    }
+  }
+}
+
+Future<void> _markClosed(Snowflake channelId) =>
+    withConnection((connection) => connection.query(
+        "UPDATE `tickets` SET `status` = 'closed', `closed_at` = UTC_TIMESTAMP(), `updated_at` = UTC_TIMESTAMP() WHERE `channel_id` = ? AND `status` = 'open';",
+        [channelId.toString()]));
+
 /// Saves a new ticket with the next ticket number of the server. Two tickets at the same time can
 /// get the same number, then the insert is retried.
 Future<Ticket> _insertTicket(Snowflake guildId, TicketType type, User user) =>
@@ -309,6 +337,9 @@ Future<void> _open(NyxxGateway client, MessageComponentInteraction interaction,
 
     final limit = settings['ticket_limit'] as int? ?? 1;
     if (await _openCount(guildId, user.id) >= limit) {
+      await _closeDeleted(client, guildId, user.id);
+    }
+    if (await _openCount(guildId, user.id) >= limit) {
       await reply('ticket_limit', {'&limit': '$limit'});
       return;
     }
@@ -494,9 +525,7 @@ void setupTicketHandlers(NyxxGateway client) {
     if (_closing.contains(channelId)) return;
 
     try {
-      await withConnection((connection) => connection.query(
-          "UPDATE `tickets` SET `status` = 'closed', `closed_at` = UTC_TIMESTAMP(), `updated_at` = UTC_TIMESTAMP() WHERE `channel_id` = ? AND `status` = 'open';",
-          [channelId.toString()]));
+      await _markClosed(channelId);
     } catch (e) {
       print('Marking a deleted ticket channel as closed failed: $e');
     }

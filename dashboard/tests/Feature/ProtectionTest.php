@@ -28,6 +28,8 @@ class ProtectionTest extends TestCase
 
     private bool $captcha = true;
 
+    private bool $autoroleWorks = true;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -47,6 +49,7 @@ class ProtectionTest extends TestCase
                 ]),
                 $isBot && str_contains($url, '/users/@me/guilds') => Http::response([['id' => self::GUILD]]),
                 $isBot && str_ends_with($url, '/users/@me') => Http::response(['id' => self::BOT, 'username' => 'Shiori', 'avatar' => null]),
+                str_ends_with($url, '/roles/31') && ! $this->autoroleWorks => Http::response([], 403),
                 str_contains($url, '/roles/') => Http::response(null, 204),
                 str_contains($url, '/messages/') => Http::response(['id' => '700']),
                 str_contains($url, '/messages') => Http::response(['id' => '700']),
@@ -261,6 +264,17 @@ class ProtectionTest extends TestCase
         Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/members/'.self::USER.'/roles/30'));
         Http::assertSent(fn (Request $r) => $r->method() === 'PUT' && str_ends_with($r->url(), '/members/'.self::USER.'/roles/31'));
         $this->assertNotNull(Verification::query()->where('guild', self::GUILD)->where('user_id', self::USER)->first()?->verified_at);
+    }
+
+    public function test_failed_autorole_keeps_the_role_for_another_try(): void
+    {
+        $this->autoroleWorks = false;
+        $this->login();
+        Guild::create(['id' => self::GUILD, 'verify_enabled' => true, 'verify_role' => '30', 'autorole' => '31']);
+
+        $this->post('/verify/'.self::GUILD)->assertOk()->assertSee(__('protection.verify_role_failed'));
+
+        Http::assertNotSent(fn (Request $r) => $r->method() === 'DELETE');
     }
 
     public function test_failed_captcha_keeps_the_role(): void

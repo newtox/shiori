@@ -316,7 +316,7 @@ Future<void> _startRaid(NyxxGateway client, Guild guild,
   }
 
   await withConnection((connection) => connection.query(
-      'UPDATE `guilds` SET `raid_until` = ?, `raid_previous_level` = ? WHERE `id` = ?;',
+      'UPDATE `guilds` SET `raid_until` = ?, `raid_previous_level` = COALESCE(`raid_previous_level`, ?) WHERE `id` = ?;',
       [until, previousLevel, guild.id.toString()]));
   _settingsCache.remove(guild.id);
 

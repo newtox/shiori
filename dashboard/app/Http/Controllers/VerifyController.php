@@ -46,10 +46,12 @@ class VerifyController extends Controller
         $userId = (string) $request->user()->id;
 
         try {
-            $this->discord->removeMemberRole($guild, $userId, $settings->verify_role, 'Shiori verification');
             if ($settings->autorole && $settings->autorole !== $settings->verify_role) {
                 $this->discord->addMemberRole($guild, $userId, $settings->autorole, 'Shiori verification');
             }
+
+            // Last, because without this role the member counts as verified and couldn't try again.
+            $this->discord->removeMemberRole($guild, $userId, $settings->verify_role, 'Shiori verification');
         } catch (RequestException $e) {
             report($e);
 

@@ -37,7 +37,7 @@ class Economy
                     'reference' => $reference,
                 ]);
 
-                $user = BotUser::forDiscordId($userId);
+                $user = $this->lockedUser($userId);
                 $user->credits = (int) $user->credits + $amount;
                 $user->save();
             });
